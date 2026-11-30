@@ -1,4 +1,4 @@
-import { independenceKey, latestChecks } from "./forecasting.js";
+import { activeJobIds, independenceKey, latestChecks } from "./forecasting.js";
 import { resourcesForTrack } from "./resources.js";
 import { securityRole } from "./sources.js";
 import { items, now, getSetting } from "./store.js";
@@ -75,11 +75,15 @@ export const tracks = [
 ];
 export function analyze(all = items()) {
   const cutoff = Date.now() - 90 * 86400000;
+  const membership = activeJobIds();
   return tracks
     .map((t) => {
       const evidence = all.filter(
         (i) =>
-          (i.kind !== "jobs" || securityRole(i.title)) &&
+          (i.kind !== "jobs" ||
+            (securityRole(i.title) &&
+              (!membership.has(i.source) ||
+                membership.get(i.source)!.has(i.id)))) &&
           (i.published
             ? +new Date(i.published) > cutoff
             : i.kind === "framework" ||

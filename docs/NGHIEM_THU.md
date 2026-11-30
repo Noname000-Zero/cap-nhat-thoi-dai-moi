@@ -40,3 +40,14 @@
 - Chưa truy cập bài Pro hoặc tài khoản trường, không xác minh mọi bài học trong toàn bộ danh mục. Khảo sát có ngày và cần kiểm tra lại khi website thay đổi.
 - Đã thử kéo thanh tải trong Packet Lab (NetLab) và Design Lab (ScaleLab); nội dung/chỉ số mô phỏng thay đổi thực tế. Lần thử bổ sung nút Next của Designed to Scale gặp timeout chờ networkidle; không dùng lần thử đó để kết luận thêm về tính năng. Phần bài miễn phí và nhãn giá đã đọc được ở lần khảo sát trước.
 - Phát hiện kiểm thử luồng cũ chạy ngay trong vài giây chuyển release gây ECONNREFUSED tạm thời. Đã sửa script cập nhật để đợi PID mới và HTTP phản hồi trước khi báo xong; nếu không đạt sẽ yêu cầu quay lại bản trước. Chạy lại kiểm thử sau khi app sẵn sàng.
+
+## Kiểm tra nguồn, public và GitHub Actions — 30/11/2026
+
+- Quét trước public: 4 commit, 63 blob khác nhau; không phát hiện credential theo các mẫu đã quét, không có database/.env/log hoặc hồ sơ cá nhân được theo dõi trong lịch sử. Repo chuyển PUBLIC, giữ nguyên lịch sử và tác giả. Bộ quét có tại scripts/audit-public-history.mjs; đây không phải bảo đảm tìm mọi loại bí mật.
+- Lượt Actions thành công: https://github.com/Noname000-Zero/cap-nhat-thoi-dai-moi/actions/runs/46457771971 . Runner Linux/Node24 cài dependency, build, 14 kiểm thử, thu thập, kiểm tra và commit dataset thành công. Lượt đầu lỗi đường dẫn runner trong cấu hình, đã sửa và chạy lại; giữ log lỗi để truy vết.
+- Dataset công khai có200 bản ghi: Bosch7 bản tin/6 việc sau khử trùng, Cloudflare17, CISA120, NICE42, ENISA12, NIST CSF1 tham chiếu, TopDev1 báo cáo có phương pháp. Remotive0 chức danh bảo mật khớp trong mẫu mới; không biến các tin cũ không liên quan thành bằng chứng. RSS VnExpress chỉ ở local, không xuất nội dung vào dataset.
+- CyberSeek chỉ tham chiếu; ITviec lỗiHTTP403. NIST CSF chỉ kiểm tra trang giới thiệu; NICE/ENISA là khung vai trò đã phân tích JSON. TopDev đã đọc PDF thực và phương pháp, kỳ phân tích việc làm01/2022–07/2024, vẫn là báo cáo cũ.
+- Dataset đầu tiên được lập16:05:52 UTC (23:05:52 giờ Việt Nam) ngày30/11/2026. POST /api/sync trên app thật trả200, tải200 bản ghi; hash tổng hợp hồ sơ/tiến độ/projects trước và sau bằng nhau. Mốc lần đồng bộ và trạng thái partial thể hiện trên app; dữ liệu hồ sơ không xuất lên GitHub.
+- Dự báo định lượng mới:15 bản từ runner và15 bản local ban đầu, cùng lịch sử gốc; 0 bản đủ hạn, 0 đánh giá thực tế. Không có % chính xác. Các bài test baseline/không nhìn tương lai dùng dữ liệu giả có nhãn, không được trình bày là độ chính xác thực nghiệm.
+- Giữ các kịch bản định tính cũ, không chấm điểm hồi tố. Các quan sát/forecast/evaluation mới bất biến. Chỉ đánh giá cùngcohort tại/12 giờ sau hạn, giữ baseline và tính MAE số tin.
+- Cả3 test portfolio và3 test UI/API cũ đã đạt; có sửa việc URL/hash dài tràn ngang trên375px rồi kiểm tra lại. Thêm trang nguồn và panel đánh giá dự báo, gắn liên kết vào nguồn gốc và bản ghi đầu vào đã lưu.

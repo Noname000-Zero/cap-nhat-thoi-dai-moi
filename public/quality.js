@@ -1,4 +1,4 @@
-﻿function cloudPanel() {
+function cloudPanel() {
   const c = state.cloud || {};
   return `<section class="card"><div class="card-top"><h2>Cập nhật từ GitHub</h2>${tag(c.stale ? "Quá hạn / chưa có bản hợp lệ" : c.runStatus === "partial" ? "Cập nhật một phần" : "Dataset hợp lệ")}</div><p>Mốc dữ liệu công khai: ${date(c.generatedAt)}<br>App tải thành công: ${date(c.lastSuccess)}</p>${c.error ? `<p class="error">${esc(c.error)} · Giữ bản dữ liệu trước.</p>` : ""}<p class="muted">${esc(c.limit)} Hồ sơ, CV và tiến độ chỉ ở local.</p><div class="actions"><button id="cloud-sync" ${c.syncing ? "disabled" : ""}>Tải bản cập nhật công khai</button>${link("https://github.com/Noname000-Zero/cap-nhat-thoi-dai-moi/actions/workflows/collect.yml", "Xem lịch sử GitHub Actions")}</div></section>`;
 }
@@ -30,6 +30,7 @@ function forecastPanel() {
   const e = state.forecastEvaluation;
   if (!e) return "";
   const obs = new Map(e.observations.map((o) => [o.id, o]));
+  const revisions = new Map((e.evidence || []).map((r) => [r.id, r]));
   const groups = {};
   for (const f of e.forecasts) (groups[f.source] ??= []).push(f);
   return `<section>${heading("ĐỐI CHIẾU SAU KHI ĐỦ HẠN", "Kiểm chứng dự báo", "Lịch sử bất biến; chỉ dùng dữ liệu đã có tại thời điểm lập.")}<div class="stats"><div><strong>${e.matured}</strong><span>Dự báo đã đủ hạn</span></div><div><strong>${e.evaluated}</strong><span>Có quan sát để đánh giá</span></div><div><strong>${e.mae === null ? "—" : e.mae.toFixed(2)}</strong><span>MAE số tin · baseline ${e.baselineMae === null ? "chưa có" : e.baselineMae.toFixed(2)}</span></div></div><p class="notice">${esc(e.limitation)} ${e.evaluated === 0 ? "Chưa đủ dữ liệu để đánh giá độ chính xác." : ""}</p><p class="muted">Các mẫu khác doanh nghiệp/phạm vi không được gộp hoặc coi là mâu thuẫn. Khi có số liệu cùng chỉ tiêu, cùng phạm vi/kỳ nhưng bất đồng hoặc dữ liệu cùng nguồn biến động mạnh, mức tin cậy giữ thấp và cần đối chiếu bản gốc.</p>${Object.entries(
@@ -44,7 +45,14 @@ function forecastPanel() {
               .map((id) => {
                 const o = obs.get(id);
                 return o
-                  ? `<p>${date(o.observed)} · ${o.value} tin · ${esc(o.scope)}<br>${link(state.sourceQuality.find((s) => s.id === o.source)?.home || "#sources", "Mở nguồn gốc")}</p>`
+                  ? `<p>${date(o.observed)} · ${o.value} tin · ${esc(o.scope)}<br>${link(state.sourceQuality.find((s) => s.id === o.source)?.home || "#sources", "Mở nguồn gốc")}</p><details><summary>Bản ghi đầu vào đã lưu (${o.revisions.length})</summary>${o.revisions
+                      .map((id) => {
+                        const r = revisions.get(id);
+                        return r
+                          ? `<p>${link(r.record.url, r.record.title)}<br>${esc(r.record.excerpt)}<br><small>Quan sát: ${date(o.observed)}</small></p>`
+                          : "<p>Không có bản ghi</p>";
+                      })
+                      .join("")}</details>`
                   : "<p>Thiếu quan sát</p>";
               })
               .join("")}</details></details>`;

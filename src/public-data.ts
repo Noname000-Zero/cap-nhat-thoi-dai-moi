@@ -6,6 +6,8 @@ import {
   observations,
   evaluations,
   refreshForecasts,
+  predict,
+  independenceKey,
 } from "./forecasting.js";
 import {
   readFileSync,
@@ -131,6 +133,13 @@ export function validatePublicData(v: any): asserts v is PublicData {
       typeof o.series !== "string" ||
       typeof o.cohort !== "string" ||
       typeof o.scope !== "string" ||
+      o.value !==
+        new Set(
+          (o.revisions || [])
+            .map((id: string) => (revisions.get(id) as any)?.record)
+            .filter(Boolean)
+            .map(independenceKey),
+        ).size ||
       !Number.isInteger(o.value) ||
       o.value < 0 ||
       typeof o.complete !== "boolean" ||
@@ -146,8 +155,17 @@ export function validatePublicData(v: any): asserts v is PublicData {
     const inputs: any[] = Array.isArray(f.inputIds)
       ? f.inputIds.map((id: string) => observed.get(id))
       : [];
+    const computed =
+      inputs.length && inputs.every(Boolean)
+        ? predict(inputs, f.created, f.horizonDays)
+        : null;
     if (
       !obj(f) ||
+      !computed ||
+      computed.prediction !== f.prediction ||
+      computed.baseline !== f.baseline ||
+      computed.method !== f.method ||
+      +new Date(f.due) !== +new Date(f.created) + f.horizonDays * 86400000 ||
       !allowed.has(f.source) ||
       !iso(f.created) ||
       !iso(f.due) ||
@@ -348,6 +366,31 @@ export function importPublicData(payload: unknown) {
           .run(r.id, r.observed, JSON.stringify(r.record)),
       );
     for (const c of payload.checks) {
+      if (c.status !== "reference") {
+        const current = db
+          .prepare("SELECT lastAttempt FROM sources WHERE id=?")
+          .get(c.source);
+        if (!current?.lastAttempt || String(current.lastAttempt) < c.checked) {
+          const good = payload.checks
+            .filter(
+              (x) =>
+                x.source === c.source &&
+                x.status === "ok" &&
+                x.checked <= c.checked,
+            )
+            .at(-1);
+          db.prepare(
+            "INSERT INTO sources (id,status,lastAttempt,lastSuccess,error,count) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status,lastAttempt=excluded.lastAttempt,lastSuccess=COALESCE(excluded.lastSuccess,sources.lastSuccess),error=excluded.error,count=excluded.count",
+          ).run(
+            c.source,
+            c.status,
+            c.checked,
+            good?.checked || null,
+            c.error || null,
+            good?.validCount || 0,
+          );
+        }
+      }
       const id = digest(canonical(c));
       db.prepare("INSERT OR IGNORE INTO source_checks VALUES (?,?,?,?)").run(
         id,

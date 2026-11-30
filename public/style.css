@@ -707,3 +707,7 @@ aside nav a {
     flex-wrap: wrap;
   }
 }
+
+.card {
+  overflow-wrap: anywhere;
+}

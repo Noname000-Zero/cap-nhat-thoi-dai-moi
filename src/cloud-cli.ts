@@ -1,4 +1,5 @@
-﻿import { resolve } from "node:path";
+import { resolve } from "node:path";
+import { existsSync } from "node:fs";
 import { update } from "./update.js";
 import {
   exportPublicData,
@@ -18,6 +19,18 @@ await update("github-actions");
 const fresh = [...latestChecks().values()].filter(
   (c) => c.status === "ok" && c.checked >= started,
 );
+if (
+  !fresh.length &&
+  existsSync("public-data/latest.json") &&
+  [...latestChecks().values()].some(
+    (c) => c.status === "ok" && c.checked < started,
+  )
+) {
+  console.log(
+    "Các nguồn còn trong khoảng chờ; giữ nguyên dataset đã kiểm tra.",
+  );
+  process.exit(0);
+}
 if (!fresh.length)
   throw Error(
     "Không có nguồn mới hợp lệ; giữ dataset trước và để workflow thất bại",

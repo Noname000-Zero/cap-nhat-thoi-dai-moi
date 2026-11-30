@@ -102,6 +102,27 @@ export function latestChecks() {
     result.set(String(r.source), JSON.parse(String(r.payload)));
   return result;
 }
+export function activeJobIds() {
+  const latest = new Map<string, Observation>();
+  for (const o of observations().filter((o) => o.complete))
+    if (!latest.has(o.source) || latest.get(o.source)!.observed < o.observed)
+      latest.set(o.source, o);
+  const result = new Map<string, Set<string>>();
+  for (const [source, o] of latest) {
+    result.set(
+      source,
+      new Set(
+        o.revisions.map((id) => {
+          const r = db
+            .prepare("SELECT payload FROM evidence_versions WHERE id=?")
+            .get(id);
+          return r ? JSON.parse(String(r.payload)).id : "";
+        }),
+      ),
+    );
+  }
+  return result;
+}
 export function recordObservation(
   s: Source,
   result: Collection,
@@ -301,6 +322,14 @@ export function forecastState() {
       : null,
     evaluations: results,
     observations: observations(),
+    evidence: db
+      .prepare("SELECT id,observed,payload FROM evidence_versions")
+      .all()
+      .map((r) => ({
+        id: r.id,
+        observed: r.observed,
+        record: JSON.parse(String(r.payload)),
+      })),
     limitation:
       "MAE tính theo số tin của từng mẫu, không phải % chính xác thị trường. Chưa có kết quả đủ hạn thì chưa thể đánh giá. Các kịch bản định tính cũ không có mục tiêu đo được nên không chấm điểm hồi tố.",
   };
@@ -329,6 +358,7 @@ export function qualityState(analysis: any[]) {
           .filter((c) => c.source === s.id && c.status === "ok")
           .at(-1) || null,
       storedCount: all.length,
+      uniqueCount: new Set(all.map(independenceKey)).size,
       validCount: check?.validCount ?? 0,
       lastValidated:
         check?.status === "ok"
