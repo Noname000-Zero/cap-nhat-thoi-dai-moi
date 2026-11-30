@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DATA_DIR: ${{ runner.temp }}/public-collection
+      DATA_DIR: /tmp/public-collection
       PUBLIC_PIPELINE: "1"
     steps:
       - uses: actions/checkout@v4
