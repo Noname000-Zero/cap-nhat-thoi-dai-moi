@@ -629,3 +629,81 @@ footer {
     margin-top: 0;
   }
 }
+textarea {
+  font: 14px Segoe UI;
+  line-height: 1.7;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #cfdbd1;
+  border-radius: 6px;
+  padding: 11px 12px;
+  color: #1b4439;
+  resize: vertical;
+  background: #fff;
+}
+textarea:focus {
+  outline: 2px solid #79a27f;
+}
+textarea:disabled {
+  background: #f3f5f2;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.secondary {
+  background: #edf3e9;
+  color: #275e49;
+  border: 1px solid #d8e3d2;
+}
+.secondary:hover {
+  background: #dfead7;
+}
+.week .secondary {
+  margin-top: 16px;
+}
+.resource-card h2 {
+  overflow-wrap: anywhere;
+}
+.resource-card .card-top {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.project-card p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.project-card label {
+  margin-top: 18px;
+}
+.project-card .check {
+  margin: 0;
+}
+.project-card .card-top {
+  align-items: flex-start;
+}
+.project-list {
+  margin-top: 24px;
+}
+#project-form > .check {
+  align-items: flex-start;
+  line-height: 1.8;
+}
+aside nav {
+  margin-top: 36px;
+}
+aside nav a {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+@media (max-width: 700px) {
+  aside nav {
+    margin-top: 18px;
+  }
+  .project-card .card-top {
+    flex-wrap: wrap;
+  }
+}

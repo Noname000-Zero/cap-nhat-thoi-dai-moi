@@ -31,7 +31,7 @@ function evidence(list) {
     : empty("Thiếu dữ liệu. Hãy cập nhật nguồn và kiểm tra lại.");
 }
 function skill(t) {
-  return `<article class="card skill"><div class="card-top">${tag(t.priority)}<span>${t.counts.sources} nguồn</span></div><h3>${esc(t.name)}</h3><p>${esc(t.reason)}</p><div class="pills">${tag(t.counts.jobs + " tin tuyển dụng")}${tag(t.counts.threat + " tín hiệu đe dọa")}</div><details><summary>Lý do, kỹ năng & bằng chứng</summary><p>${esc(t.relevance)}</p><p><b>Nền tảng:</b> ${esc(t.skills)}</p><p><b>Bắt đầu:</b> ${esc(t.action)}</p>${t.singleSource ? '<p class="notice">Chỉ một nguồn hỗ trợ; cần đối chiếu độc lập.</p>' : ""}${evidence(t.evidence)}</details></article>`;
+  return `<article class="card skill"><div class="card-top">${tag(t.priority)}<span>${t.counts.sources} nguồn</span></div><h3>${esc(t.name)}</h3><p>${esc(t.reason)}</p><div class="pills">${tag(t.counts.jobs + " tin tuyển dụng")}${tag(t.counts.threat + " tín hiệu đe dọa")}</div><details><summary>Lý do, kỹ năng & bằng chứng</summary><p>${esc(t.relevance)}</p><p><b>Nền tảng:</b> ${esc(t.skills)}</p><p><b>Bắt đầu:</b> ${esc(t.action)}</p>${t.singleSource ? '<p class="notice">Chỉ một nguồn hỗ trợ; cần đối chiếu độc lập.</p>' : ""}${evidence(t.evidence)}<h3>Tài nguyên học liên quan</h3>${resourceLinks(state.resources.filter((r) => r.status === "verified" && r.planEligible && r.tracks.includes(t.id)))}</details></article>`;
 }
 function heading(k, title, desc) {
   return `<div class="heading"><div class="eyebrow">${k}</div><h1>${title}</h1><p>${desc}</p></div>`;
@@ -89,7 +89,7 @@ function plan() {
       "Kế hoạch của Hà",
       "Điều chỉnh thời gian, chọn hướng và giữ lại bằng chứng mình đã làm được.",
     ) +
-    `<details class="card profile"><summary>Hồ sơ học tập · ${esc(p.level)} · ${p.hours} giờ/tuần</summary><form id="profile"><div class="form-grid"><label>Trình độ<select name="level">${["Mới bắt đầu", "Đã có nền tảng", "Đã làm dự án"].map((x) => `<option ${p.level === x ? "selected" : ""}>${x}</option>`).join("")}</select></label><label>Hướng quan tâm<select name="direction">${[{ id: "chưa chọn", name: "Chưa chọn" }, ...state.analysis].map((x) => `<option value="${x.id}" ${p.direction === x.id ? "selected" : ""}>${x.name}</option>`).join("")}</select></label><label>Giờ học / tuần<input name="hours" type="number" min="1" max="80" value="${p.hours}" required></label><label>Ngân sách / tháng (₫)<input name="budget" type="number" min="0" max="100000000" value="${p.budget}" required></label><label>Kỹ năng đã biết<input name="known" maxlength="1000" value="${esc(p.known)}" placeholder="Ví dụ: C++, mạng cơ bản"></label><label>Mục tiêu<input name="goal" maxlength="1000" value="${esc(p.goal)}"></label></div><button type="submit">Lưu & điều chỉnh kế hoạch</button></form></details><div class="section-head"><h2>${esc(state.plan.track)}</h2>${tag(Object.values(state.completed).filter(Boolean).length + " mục hoàn thành (mọi hướng)")}</div><p class="muted">${esc(state.plan.assumption)}</p><div class="weeks">${state.plan.weeks.map((w) => `<article class="card week ${state.completed[w.id] ? "complete" : ""}"><div class="week-number">0${w.week}</div><div><div class="card-top">${tag(w.hours + " giờ / tuần")}<label class="check"><input type="checkbox" data-week="${w.id}" ${state.completed[w.id] ? "checked" : ""}> Đã hoàn thành</label></div><h2>${esc(w.title)}</h2><p>${esc(w.task)}</p><p class="muted">${esc(w.focus)} ${esc(w.scope)}</p><details><summary>Sản phẩm, tự kiểm tra & tài nguyên</summary><p><b>Nền tảng:</b> ${esc(w.foundation)}</p><p><b>Mục tiêu cá nhân:</b> ${esc(w.goal)}</p><p><b>Sản phẩm:</b> ${esc(w.deliverable)}</p><ul>${w.criteria.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p>${link(w.resource, w.resourceName)}</p><p>${esc(w.cost)} ${esc(w.budget)}</p><h3>Bằng chứng liên quan</h3>${evidence(state.plan.evidence.slice(0, 4))}</details></div></article>`).join("")}</div>`
+    `<details class="card profile"><summary>Hồ sơ học tập · ${esc(p.level)} · ${p.hours} giờ/tuần</summary><form id="profile"><div class="form-grid"><label>Trình độ<select name="level">${["Mới bắt đầu", "Đã có nền tảng", "Đã làm dự án"].map((x) => `<option ${p.level === x ? "selected" : ""}>${x}</option>`).join("")}</select></label><label>Hướng quan tâm<select name="direction">${[{ id: "chưa chọn", name: "Chưa chọn" }, ...state.analysis].map((x) => `<option value="${x.id}" ${p.direction === x.id ? "selected" : ""}>${x.name}</option>`).join("")}</select></label><label>Giờ học / tuần<input name="hours" type="number" min="1" max="80" value="${p.hours}" required></label><label>Ngân sách / tháng (₫)<input name="budget" type="number" min="0" max="100000000" value="${p.budget}" required></label><label>Kỹ năng đã biết<input name="known" maxlength="1000" value="${esc(p.known)}" placeholder="Ví dụ: C++, mạng cơ bản"></label><label>Mục tiêu<input name="goal" maxlength="1000" value="${esc(p.goal)}"></label></div><button type="submit">Lưu & điều chỉnh kế hoạch</button></form></details><div class="section-head"><h2>${esc(state.plan.track)}</h2>${tag(Object.values(state.completed).filter(Boolean).length + " mục hoàn thành (mọi hướng)")}</div><p class="muted">${esc(state.plan.assumption)}</p><div class="weeks">${state.plan.weeks.map((w) => `<article class="card week ${state.completed[w.id] ? "complete" : ""}"><div class="week-number">0${w.week}</div><div><div class="card-top">${tag(w.hours + " giờ / tuần")}<label class="check"><input type="checkbox" data-week="${w.id}" ${state.completed[w.id] ? "checked" : ""}> Đã hoàn thành</label></div><h2>${esc(w.title)}</h2><p>${esc(w.task)}</p><p class="muted">${esc(w.focus)} ${esc(w.scope)}</p><details><summary>Sản phẩm, tự kiểm tra & tài nguyên</summary><p><b>Nền tảng:</b> ${esc(w.foundation)}</p><p><b>Mục tiêu cá nhân:</b> ${esc(w.goal)}</p><p><b>Sản phẩm:</b> ${esc(w.deliverable)}</p><ul>${w.criteria.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p>${link(w.resource, w.resourceName)}</p><p>${esc(w.cost)} ${esc(w.budget)}</p><h3>Thư viện đã khảo sát</h3>${resourceLinks(w.learningResources)}<h3>Bằng chứng liên quan</h3>${evidence(state.plan.evidence.slice(0, 4))}</details><button class="secondary" data-capture="${w.id}">Lưu sản phẩm & bằng chứng</button></div></article>`).join("")}</div>`
   );
 }
 function sourcesView() {
@@ -121,9 +121,18 @@ function render() {
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + screen));
-  $("#main").innerHTML = (
-    { home, skills, forecasts, plan, sources: sourcesView }[screen] || home
-  )();
+  if (!(screen === "projects" && projectDirty))
+    $("#main").innerHTML = (
+      {
+        home,
+        skills,
+        forecasts,
+        plan,
+        sources: sourcesView,
+        resources: resourcesView,
+        projects: projectsView,
+      }[screen] || home
+    )();
   const b = $("#refresh");
   b.disabled = state.progress.running;
   b.textContent = state.progress.running

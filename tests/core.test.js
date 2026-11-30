@@ -187,3 +187,109 @@ test.after(() => {
   db.close();
   rmSync(process.env.DATA_DIR, { recursive: true, force: true });
 });
+const { learningResources, resourcesForTrack } =
+  await import("../dist/resources.js");
+const { saveProject, listProjects } = await import("../dist/projects.js");
+const emptyProject = {
+  name: "",
+  period: "",
+  audience: "",
+  description: "",
+  teamSize: null,
+  role: "",
+  contribution: "",
+  technologies: "",
+  results: "",
+  artifacts: "",
+  evidence: [],
+  linkedWeekId: "cloud-1",
+  confirmed: false,
+};
+test("Thư viện học tách khỏi thị trường, không đề xuất khóa chưa truy cập", () => {
+  assert.equal(learningResources.length, 5);
+  assert.equal(
+    resourcesForTrack("cloud").some((r) => r.id === "vietcodedi"),
+    false,
+  );
+  assert.equal(
+    resourcesForTrack("cloud", 1).some((r) => r.id === "labannghe"),
+    false,
+  );
+  assert.equal(
+    resourcesForTrack("cloud", 4).some((r) => r.id === "labannghe"),
+    true,
+  );
+  assert.ok(resourcesForTrack("appsec").some((r) => r.id === "netlab"));
+  assert.equal(
+    items().some((i) => learningResources.some((r) => r.url === i.url)),
+    false,
+  );
+  const p = makePlan({ ...defaultProfile, direction: "cloud" });
+  assert.ok(p.weeks[0].learningResources.some((r) => r.id === "scalelab"));
+});
+test("Dự án nháp không tự có kinh nghiệm; CV chỉ từ đóng góp xác nhận", () => {
+  const draft = saveProject(emptyProject);
+  assert.equal(draft.cvText, "");
+  assert.equal(draft.teamSize, null);
+  assert.ok(draft.missing.includes("Đóng góp cá nhân"));
+  assert.throws(
+    () => saveProject({ ...emptyProject, confirmed: true }),
+    /đóng góp cá nhân/,
+  );
+  const p = saveProject({
+    ...emptyProject,
+    id: draft.id,
+    name: "Lab mạng",
+    contribution: "Phân tích log trong máy ảo",
+    confirmed: true,
+  });
+  assert.match(p.cvText, /Tôi đóng góp: Phân tích log trong máy ảo/);
+  assert.doesNotMatch(p.cvText, /người|lãnh đạo|doanh thu|%/);
+  assert.equal(p.role, "");
+  assert.ok(p.confirmedAt);
+  const edit = saveProject({
+    ...p,
+    teamSize: 3,
+    results: "Nhóm hoàn thành bản demo",
+    cvText: undefined,
+  });
+  assert.match(
+    edit.cvText,
+    /Kết quả dự án được xác nhận: Nhóm hoàn thành bản demo/,
+  );
+  assert.match(edit.cvText, /Tôi đóng góp: Phân tích log/);
+  assert.equal(listProjects().find((x) => x.id === p.id).teamSize, 3);
+});
+test("Sửa CV có lưu, bỏ xác nhận không phát hành CV và chặn bằng chứng nguy hiểm", () => {
+  const p = saveProject({
+    ...emptyProject,
+    name: "Lab",
+    contribution: "Viết tài liệu",
+    confirmed: true,
+  });
+  assert.equal(
+    saveProject({ ...p, cvText: "Bản CV tôi tự sửa." }).cvText,
+    "Bản CV tôi tự sửa.",
+  );
+  assert.equal(
+    saveProject({ ...p, confirmed: false, cvText: "Không được dùng." }).cvText,
+    "",
+  );
+  assert.throws(
+    () => saveProject({ ...emptyProject, evidence: ["javascript:alert(1)"] }),
+    /URL/,
+  );
+  assert.throws(() => saveProject({ ...emptyProject, teamSize: 0 }), /nguyên/);
+  assert.throws(
+    () => saveProject({ ...emptyProject, id: "khong-ton-tai" }),
+    /Không tìm thấy/,
+  );
+  const withEvidence = saveProject({
+    ...emptyProject,
+    artifacts: "H:\\lab\\report.pdf",
+    evidence: ["https://example.com/lab"],
+    name: "Lab",
+  });
+  assert.equal(withEvidence.evidence[0], "https://example.com/lab");
+  assert.match(withEvidence.artifacts, /report.pdf/);
+});

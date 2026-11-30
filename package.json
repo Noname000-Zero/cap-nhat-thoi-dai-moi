@@ -15,7 +15,8 @@
     "update": "node --env-file-if-exists=.env dist/update-cli.js",
     "test": "node --test tests/core.test.js",
     "test:ui": "playwright test",
-    "format:check": "prettier --check src public tests *.json *.js README.md .vscode/*.json"
+    "format:check": "prettier --check src public tests *.json *.js README.md .vscode/*.json",
+    "test:portfolio": "playwright test --config playwright.portfolio.config.js"
   },
   "dependencies": {
     "fast-xml-parser": "^5.3.0"

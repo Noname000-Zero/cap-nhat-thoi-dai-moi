@@ -1,4 +1,6 @@
-﻿import http from "node:http";
+import { learningResources } from "./resources.js";
+import { listProjects, saveProject } from "./projects.js";
+import http from "node:http";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { db, items, getSetting, putSetting, now } from "./store.js";
@@ -57,7 +59,10 @@ const server = http.createServer(async (req, res) => {
         .all();
       return send({
         app: "cap-nhat-thoi-dai-moi",
+        runtimeId: process.pid,
         time: now(),
+        resources: learningResources,
+        projects: listProjects(),
         progress,
         items: all.map((i) => ({ ...i, extra: JSON.parse(String(i.extra)) })),
         analysis: analyze(all),
@@ -87,14 +92,25 @@ const server = http.createServer(async (req, res) => {
     }
     if (
       req.method === "POST" &&
-      ["/api/profile", "/api/progress"].includes(url.pathname)
+      ["/api/profile", "/api/progress", "/api/projects"].includes(url.pathname)
     ) {
       let raw = "";
       for await (const chunk of req) {
         raw += chunk;
-        if (raw.length > 12000) return send({ error: "Nội dung quá dài" }, 413);
+        if (raw.length > (url.pathname === "/api/projects" ? 70000 : 12000))
+          return send({ error: "Nội dung quá dài" }, 413);
       }
       const b = JSON.parse(raw);
+      if (url.pathname === "/api/projects") {
+        try {
+          return send({ project: saveProject(b) });
+        } catch (e) {
+          return send(
+            { error: e instanceof Error ? e.message : "Hồ sơ không hợp lệ" },
+            400,
+          );
+        }
+      }
       if (url.pathname === "/api/profile") {
         if (
           !["Mới bắt đầu", "Đã có nền tảng", "Đã làm dự án"].includes(
@@ -133,6 +149,7 @@ const server = http.createServer(async (req, res) => {
     const assets: Record<string, [string, string]> = {
       "/": ["index.html", "text/html"],
       "/app.js": ["app.js", "text/javascript"],
+      "/portfolio.js": ["portfolio.js", "text/javascript"],
       "/style.css": ["style.css", "text/css"],
     };
     const asset = assets[url.pathname];

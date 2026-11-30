@@ -73,3 +73,16 @@ Sao chép `.env.example` thành `.env`, điền `AI_BASE_URL`, `AI_API_KEY`, `AI
 `data/app.sqlite` chứa hồ sơ, tiến độ, bằng chứng và lịch sử; `logs/`, `.env`, `releases/` đều không commit. Sao lưu cả thư mục data khi app đã dừng; không xóa database để cập nhật mã. Không tái sử dụng credential ứng dụng khác. Startup/task chỉ áp dụng tài khoản Windows hiện tại, không sửa chính sách bảo mật toàn máy.
 
 Mã do Codex triển khai theo yêu cầu và quy tắc của Hà; Hà định hướng và nghiệm thu. Giấy phép MIT chỉ áp dụng mã dự án, không thay thế quyền sử dụng của nguồn dữ liệu.
+
+## Thư viện học và hồ sơ dự án / CV
+
+Hai mục mới trên thanh điều hướng:
+
+- **Thư viện học:** 5 URL Hà cung cấp đã được mở bằng Edge ngày 30/11/2026. Ghi rõ chủ đề, trình độ gợi ý, thực hành, chi phí và giới hạn truy cập. Chi tiết trong `src/resources.ts`; đây là danh mục biên tập thủ công có ngày khảo sát, không tự xác minh lại hằng ngày. Không nhập tài nguyên này vào dữ liệu tính nhu cầu thị trường. VietcodeDi chỉ xác minh trang công khai và yêu cầu tài khoản, chưa xác minh khóa học/chi phí phía sau đăng nhập. Designed to Scale chỉ gợi ý ba bài miễn phí; không tự mua Pro. La Bàn Nghề được ghi đúng là bản chụp tĩnh ngày 22/11/2026.
+- **Hồ sơ dự án & CV:** nhập và sửa tên dự án, thời gian, người dùng mục tiêu, mô tả, nhóm, vai trò, đóng góp cá nhân, công nghệ, kết quả, sản phẩm và URL bằng chứng. Trường chưa biết được để trống, không tự suy ra. Từng tuần trong kế hoạch có nút **Lưu sản phẩm & bằng chứng**; liên kết bài học chỉ là tham chiếu, không tự ghi nhận việc đã hoàn thành.
+
+Lưu nháp khi chưa xác nhận. Soạn CV chỉ khi đã nhập tên dự án, đóng góp cá nhân và đánh dấu xác nhận. Sửa trường hồ sơ sẽ bỏ dấu xác nhận để Hà kiểm tra lại. CV dùng mẫu từ dữ liệu đã nhập, không cần AI, tách câu đóng góp cá nhân khỏi kết quả dự án. Có thể sửa trực tiếp, **Lưu bản CV tôi đã kiểm tra** và **Sao chép CV**. Đây chưa phải trình xuất file CV. Sản phẩm lưu dạng ghi chú/đường dẫn tham chiếu và URL; app không tự tải file lên hoặc tự kiểm chứng nội dung bằng chứng.
+
+Hồ sơ nằm trong bảng `projects` của SQLite local, tiếp tục được loại khỏi Git. Giữ nguyên database khi cập nhật bản chạy.
+
+Kiểm thử mới: `npm.cmd run test:portfolio` chạy app fixture riêng ở cổng 4321, kiểm tra thư viện, lưu nháp, xác nhận, sửa và sao chép CV ở 1366px/375px; không ghi dữ liệu giả vào database cá nhân. Dữ liệu/ảnh thử nằm dưới `artifacts/`.

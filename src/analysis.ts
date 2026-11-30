@@ -1,3 +1,4 @@
+import { resourcesForTrack } from "./resources.js";
 import { securityRole } from "./sources.js";
 import { items, now, getSetting } from "./store.js";
 export const tracks = [
@@ -203,6 +204,7 @@ export function makePlan(
         "Có bằng chứng chạy/thực hành và cách tái hiện",
         "Chỉ thao tác trong lab hoặc hệ thống được cho phép",
       ],
+      learningResources: resourcesForTrack(t.id, week),
       resource: t.resource,
       resourceName: t.resourceName,
       cost: "Tài liệu học miễn phí; không yêu cầu tạo tài nguyên cloud trả phí.",

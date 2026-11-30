@@ -27,3 +27,16 @@
 - Repository `Noname000-Zero/cap-nhat-thoi-dai-moi` đã tạo với `isPrivate=true`; commit mã nguồn `1e87ccd` đã có trên nhánh main của remote.
 - Clone trực tiếp từ GitHub vào thư mục tạm riêng: `npm.cmd ci`, build và 7 kiểm thử lõi đều đạt; server trên cổng thử 4318 trả HTTP 200. Đã dừng tiến trình thử và xóa đúng thư mục tạm đó.
 - Bản dùng chính tiếp tục chạy tại http://127.0.0.1:4317 và đã mở bằng trình duyệt mặc định. Database, log, .env và release local đều nằm ngoài Git.
+
+## Bổ sung thư viện học và hồ sơ CV — 30/11/2026
+
+- Khảo sát bằng Edge cả 5 URL được giao, đều trả HTTP 200. VietcodeDi: chỉ trang giới thiệu và đăng nhập tài khoản trường; phần học/giá sau đăng nhập chưa xác minh. Designed to Scale: ba bài nền tảng mở; nhãn Paid lesson ở 37 bài còn lại, giá quan sát 7.99 USD một lần và giá sau ưu đãi 9.99 USD. Không đăng nhập hay thanh toán.
+- La Bàn Nghề tự ghi bản tĩnh snapshot 22/11/2026; chỉ đưa vào danh mục tham khảo nghề/CV, không nhập các thống kê thành bằng chứng thị trường đã xác minh của app.
+- NetLab: mở trang chủ, luyện tập và Packet Lab. ScaleLab: mở trang chủ và Design Lab. Nội dung truy cập công khai không cần tài khoản/thanh toán; không suy ra chính sách giá của mọi dịch vụ khác. Trình độ phù hợp là nhận định biên tập từ nội dung đã xem.
+- Tài nguyên phù hợp được gắn vào thẻ kỹ năng và tuần học; nguồn hạn chế VietcodeDi không được tự đề xuất. Designed to Scale chỉ gợi ý phần miễn phí. Bài đối chiếu La Bàn Nghề được đặt ở tuần 4.
+- 10 kiểm thử lõi đạt, gồm xác nhận đóng góp, không tự điền dữ kiện, không sinh CV từ bản nháp, tách kết quả nhóm/cá nhân, lưu CV tùy chỉnh, chặn URL không an toàn và liên kết bài học không hợp lệ.
+- 3 kiểm thử giao diện/API mới đạt: 1366px, 375px và từ chối ghi không hợp lệ. Đã sao chép CV qua clipboard thật trong Edge, xem lại ảnh dựng, không tràn ngang hay lỗi JavaScript. Toàn bộ hồ sơ thử nằm trong SQLite fixture riêng.
+- Chạy lại tiến trình server mới trên fixture: hai hồ sơ và nội dung CV đã sửa vẫn còn nguyên. Một lần so sánh chuỗi thử ban đầu lỗi do encoding PowerShell khi truyền tiếng Việt, đã kiểm tra lại bằng đối chiếu dữ liệu nguyên bản SQLite.
+- Chưa truy cập bài Pro hoặc tài khoản trường, không xác minh mọi bài học trong toàn bộ danh mục. Khảo sát có ngày và cần kiểm tra lại khi website thay đổi.
+- Đã thử kéo thanh tải trong Packet Lab (NetLab) và Design Lab (ScaleLab); nội dung/chỉ số mô phỏng thay đổi thực tế. Lần thử bổ sung nút Next của Designed to Scale gặp timeout chờ networkidle; không dùng lần thử đó để kết luận thêm về tính năng. Phần bài miễn phí và nhãn giá đã đọc được ở lần khảo sát trước.
+- Phát hiện kiểm thử luồng cũ chạy ngay trong vài giây chuyển release gây ECONNREFUSED tạm thời. Đã sửa script cập nhật để đợi PID mới và HTTP phản hồi trước khi báo xong; nếu không đạt sẽ yêu cầu quay lại bản trước. Chạy lại kiểm thử sau khi app sẵn sàng.
