@@ -53,7 +53,7 @@ for (const width of [1366, 375]) {
         fullPage: true,
       });
       await page.locator('nav a[href="#sources"]').click();
-      await expect(page.locator(".source-list .card")).toHaveCount(6);
+      await expect(page.locator(".source-list .card")).toHaveCount(11);
       await page.locator(".source-list summary").first().click();
       await expect(
         page.locator(".source-list .evidence a").first(),

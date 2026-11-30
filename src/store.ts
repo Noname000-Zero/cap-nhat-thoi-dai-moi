@@ -47,7 +47,10 @@ export function upsertItem(item: Item) {
   for (const key of [...parsed.searchParams.keys()])
     if (key.startsWith("utm_")) parsed.searchParams.delete(key);
   const url = parsed.href;
-  const existing = db.prepare("SELECT id FROM items WHERE url=?").get(url);
+  const existing =
+    item.kind === "framework"
+      ? undefined
+      : db.prepare("SELECT id FROM items WHERE url=?").get(url);
   const result = db
     .prepare(
       `INSERT INTO items VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,lastSeen=excluded.lastSeen,excerpt=excluded.excerpt,extra=excluded.extra`,

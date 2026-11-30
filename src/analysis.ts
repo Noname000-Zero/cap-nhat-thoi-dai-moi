@@ -1,3 +1,4 @@
+import { independenceKey, latestChecks } from "./forecasting.js";
 import { resourcesForTrack } from "./resources.js";
 import { securityRole } from "./sources.js";
 import { items, now, getSetting } from "./store.js";
@@ -81,17 +82,43 @@ export function analyze(all = items()) {
           (i.kind !== "jobs" || securityRole(i.title)) &&
           (i.published
             ? +new Date(i.published) > cutoff
-            : i.kind === "guidance" ||
+            : i.kind === "framework" ||
+              i.kind === "guidance" ||
               (i.kind === "jobs" &&
                 Date.now() - +new Date(i.lastSeen) < 7 * 86400000)) &&
-          t.pattern.test(i.title + " " + i.excerpt),
+          t.pattern.test(
+            i.title +
+              " " +
+              i.excerpt +
+              " " +
+              JSON.stringify(
+                (typeof i.extra === "string"
+                  ? JSON.parse(i.extra)
+                  : i.extra || {}
+                ).skills || [],
+              ),
+          ),
       );
-      const jobs = evidence.filter(
+      const distinctEvidence = [
+        ...new Map(
+          evidence.map((i) => [
+            i.kind === "framework" ? i.id : independenceKey(i),
+            i,
+          ]),
+        ).values(),
+      ];
+      const jobs = distinctEvidence.filter(
         (i) =>
           i.kind === "jobs" &&
           Date.now() - +new Date(i.lastSeen) < 7 * 86400000,
       );
-      const publishers = new Set(evidence.map((i) => i.source));
+      const publishers = new Set(
+        jobs.map((i) => {
+          const ex =
+            typeof i.extra === "string" ? JSON.parse(i.extra) : i.extra || {};
+          return ex.company || i.source;
+        }),
+      );
       const priority =
         jobs.length && publishers.size >= 2
           ? "Nên khảo sát trước"
@@ -100,20 +127,36 @@ export function analyze(all = items()) {
             : "Thiếu dữ liệu";
       return {
         ...t,
-        evidence: evidence.slice(0, 12).map((i) => ({
-          id: i.id,
-          title: i.title,
-          url: i.url,
-          kind: i.kind,
-          source: i.source,
-          published: i.published,
-        })),
+        evidenceSources: [...new Set(distinctEvidence.map((i) => i.source))],
+        evidence: [
+          ...new Map(
+            [
+              ...distinctEvidence.filter((i) => i.kind === "jobs"),
+              ...new Map(distinctEvidence.map((i) => [i.source, i])).values(),
+              ...distinctEvidence,
+            ].map((i) => [i.id, i]),
+          ).values(),
+        ]
+          .slice(0, 20)
+          .map((i) => ({
+            id: i.id,
+            title: i.title,
+            url: i.url,
+            kind: i.kind,
+            source: i.source,
+            published: i.published,
+          })),
         counts: {
           jobs: jobs.length,
           threat: evidence.filter((i) => i.kind === "threat").length,
           technology: evidence.filter((i) => i.kind === "technology").length,
           guidance: evidence.filter((i) => i.kind === "guidance").length,
-          sources: publishers.size,
+          sources: new Set(distinctEvidence.map((i) => i.source)).size,
+          independentDocuments: new Set(distinctEvidence.map(independenceKey))
+            .size,
+          jobsVN: jobs.filter((i) => i.source === "bosch-vn").length,
+          jobsInternational: jobs.filter((i) => i.source !== "bosch-vn").length,
+          hiringEmployers: publishers.size,
         },
         priority,
         reason: jobs.length
@@ -123,7 +166,7 @@ export function analyze(all = items()) {
             : "Chưa thu được bằng chứng phù hợp.",
         relevance:
           "Kết nối kiến thức nền với bài thực hành an ninh mạng có sản phẩm kiểm tra được.",
-        singleSource: publishers.size === 1,
+        singleSource: new Set(distinctEvidence.map((i) => i.source)).size === 1,
       };
     })
     .sort(

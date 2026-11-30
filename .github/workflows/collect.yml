@@ -1,0 +1,37 @@
+﻿name: Public evidence collection
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-evidence-collection
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_DIR: ${{ runner.temp }}/public-collection
+      PUBLIC_PIPELINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Collect, validate, and atomically stage public data
+        run: npm run cloud:collect
+      - name: Publish only the validated public dataset
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public-data/latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: refresh validated public evidence [skip ci]'
+            git push origin HEAD:main
+          fi

@@ -1,5 +1,11 @@
 import { db, now, items, claimLock, releaseLock, upsertItem } from "./store.js";
-import { sources, collect } from "./sources.js";
+import {
+  latestChecks,
+  recordCheck,
+  recordObservation,
+  refreshForecasts,
+} from "./forecasting.js";
+import { sources, collectDetailed } from "./sources.js";
 import { analyze, scenarios } from "./analysis.js";
 export const progress = {
   running: false,
@@ -103,7 +109,13 @@ export async function summarize(
     };
   }
 }
-export async function update(reason = "manual") {
+export async function update(
+  reason = "manual",
+  options: {
+    targets?: typeof sources;
+    collector?: typeof collectDetailed;
+  } = {},
+) {
   if (progress.running || !claimLock()) return { busy: true };
   progress.running = true;
   progress.done = 0;
@@ -117,11 +129,17 @@ export async function update(reason = "manual") {
     errors = 0;
   const changes: Record<string, number> = {};
   try {
-    for (const s of sources) {
+    for (const s of options.targets || sources) {
+      if (s.mode === "reference") {
+        recordCheck(s, "reference", { validCount: 0, note: s.policy });
+        progress.done++;
+        continue;
+      }
       progress.step = `Đang kiểm tra ${s.name}`;
       const prev = db.prepare("SELECT * FROM sources WHERE id=?").get(s.id);
       if (
         prev?.lastAttempt &&
+        latestChecks().has(s.id) &&
         (prev.status === "ok" || prev.status === "error") &&
         Date.now() - +new Date(String(prev.lastAttempt)) <
           (prev.status === "error" ? 15 * 60000 : s.hours * 3600000)
@@ -134,7 +152,8 @@ export async function update(reason = "manual") {
         "INSERT INTO sources (id,lastAttempt,status) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET lastAttempt=excluded.lastAttempt,status=excluded.status",
       ).run(s.id, attempt, "running");
       try {
-        const data = await collect(s);
+        const collection = await (options.collector || collectDetailed)(s);
+        const data = collection.records;
         let n = 0;
         db.exec("BEGIN IMMEDIATE");
         try {
@@ -150,6 +169,11 @@ export async function update(reason = "manual") {
           db.prepare(
             "UPDATE sources SET status=?,lastSuccess=?,error=NULL,count=? WHERE id=?",
           ).run("ok", now(), data.length, s.id);
+          recordObservation(s, collection);
+          recordCheck(s, "ok", {
+            ...collection.metadata,
+            validCount: data.length,
+          });
           db.exec("COMMIT");
         } catch (e) {
           db.exec("ROLLBACK");
@@ -159,6 +183,10 @@ export async function update(reason = "manual") {
         changes[s.id] = n;
       } catch (e) {
         errors++;
+        recordCheck(s, "error", {
+          validCount: 0,
+          error: e instanceof Error ? e.message : "Collection failed",
+        });
         db.prepare("UPDATE sources SET status=?,error=? WHERE id=?").run(
           "error",
           e instanceof Error ? e.message.slice(0, 180) : "Lỗi thu thập",
@@ -169,6 +197,7 @@ export async function update(reason = "manual") {
     }
     progress.step = "Phân tích và lưu kết quả";
     const all = items();
+    refreshForecasts();
     const analysis = analyze(all);
     const ai = await summarize(all);
     const finished = now();

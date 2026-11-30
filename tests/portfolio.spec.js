@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 for (const width of [1366, 375])
   test(`Thư viện và hồ sơ CV ${width}px`, async ({ page, context }) => {
     const errors = [];
@@ -81,7 +81,7 @@ test("API dự án chặn dữ liệu sai và không làm thay đổi số ngu�
   request,
 }) => {
   const state = await (await request.get("/api/state")).json();
-  expect(state.sources).toHaveLength(6);
+  expect(state.sources).toHaveLength(11);
   expect(state.resources).toHaveLength(5);
   expect(state.items).toHaveLength(0);
   expect(

@@ -1,6 +1,7 @@
-﻿import { resolve } from "node:path";
+import { resolve } from "node:path";
 process.env.DATA_DIR = resolve("artifacts/portfolio-test");
 process.env.PORT = "4321";
+process.env.DISABLE_CLOUD_SYNC = "1";
 const { db, now } = await import("../dist/store.js");
 const { listProjects } = await import("../dist/projects.js");
 // Chỉ fixture dưới artifacts, không dùng database cá nhân.

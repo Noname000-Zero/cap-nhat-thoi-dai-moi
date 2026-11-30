@@ -84,12 +84,20 @@ test("Hai lượt thu thập, dedup và một nguồn lỗi", async () => {
     const s = sources.find((s) => s.url === String(url));
     return new Response(fixtures[s.id], { status: 200 });
   };
-  const first = await update("test");
+  const first = await update("test", {
+    targets: sources.filter((s) =>
+      ["cisa", "remotive", "vnexpress", "nist"].includes(s.id),
+    ),
+  });
   assert.equal(first.status, "success");
   assert.equal(needsCatchup(), false);
   assert.equal(needsCatchup(new Date(Date.now() + 2 * 86400000)), true);
   const count = items().length;
-  const second = await update("test-cache");
+  const second = await update("test-cache", {
+    targets: sources.filter((s) =>
+      ["cisa", "remotive", "vnexpress", "nist"].includes(s.id),
+    ),
+  });
   assert.equal(second.added, 0);
   assert.equal(items().length, count);
   db.prepare("UPDATE sources SET lastAttempt='2000-01-01T00:00:00Z'").run();
@@ -102,7 +110,11 @@ test("Hai lượt thu thập, dedup và một nguồn lỗi", async () => {
     const s = sources.find((s) => s.url === String(url));
     return new Response(fixtures[s.id]);
   };
-  const third = await update("test-refetch");
+  const third = await update("test-refetch", {
+    targets: sources.filter((s) =>
+      ["cisa", "remotive", "vnexpress", "nist"].includes(s.id),
+    ),
+  });
   assert.equal(third.status, "partial");
   assert.equal(third.added, 0);
   assert.equal(items().length, count);
@@ -292,4 +304,138 @@ test("Sửa CV có lưu, bỏ xác nhận không phát hành CV và chặn bằn
   });
   assert.equal(withEvidence.evidence[0], "https://example.com/lab");
   assert.match(withEvidence.artifacts, /report.pdf/);
+});
+const {
+  predict,
+  evaluateForecast,
+  independenceKey,
+  modelForecasts,
+  observations: forecastObservations,
+} = await import("../dist/forecasting.js");
+const { exportPublicData, importPublicData, validatePublicData, cloudState } =
+  await import("../dist/public-data.js");
+test("Dự báo không nhìn tương lai, so baseline và chỉ đánh giá đúng kỳ/cùng mẫu", () => {
+  const makeObs = (id, observed, value, cohort = "same") => ({
+    id,
+    observed,
+    value,
+    series: "s",
+    source: "remotive",
+    scope: "US sample",
+    cohort,
+    revisions: [],
+    complete: true,
+  });
+  const old = makeObs("old", "2025-01-01T00:00:00.000Z", 4),
+    future = makeObs("future", "2025-03-01T00:00:00.000Z", 9999);
+  const p = predict([old, future], "2025-01-02T00:00:00.000Z", 7);
+  assert.equal(p.prediction, 4);
+  assert.equal(p.baseline, 4);
+  assert.deepEqual(
+    p.input.map((o) => o.id),
+    ["old"],
+  );
+  const f = {
+    id: "f",
+    series: "s",
+    cohort: "same",
+    due: "2025-01-09T00:00:00.000Z",
+    inputIds: ["old"],
+    prediction: 4,
+    baseline: 4,
+  };
+  assert.equal(evaluateForecast(f, [old]), null);
+  assert.equal(
+    evaluateForecast(f, [makeObs("wrong", f.due, 8, "different")]),
+    null,
+  );
+  const e = evaluateForecast(f, [
+    makeObs("after", "2025-01-09T06:00:00.000Z", 6),
+  ]);
+  assert.equal(e.absoluteError, 2);
+  assert.equal(e.baselineError, 2);
+  assert.equal(
+    evaluateForecast(f, [makeObs("late", "2025-01-10T00:00:00.000Z", 6)]),
+    null,
+  );
+});
+test("Nguồn đăng lại cùng báo cáo không thành hai bằng chứng độc lập", () => {
+  assert.equal(
+    independenceKey({
+      url: "https://a.example/r",
+      title: "Report",
+      kind: "report",
+      extra: { originKey: "issuer:report:2025" },
+    }),
+    independenceKey({
+      url: "https://b.example/repost",
+      title: "Đăng lại",
+      kind: "report",
+      extra: { originKey: "issuer:report:2025" },
+    }),
+  );
+  assert.equal(
+    independenceKey({
+      url: "https://a.example/r",
+      title: "Report",
+      kind: "report",
+      extra: { documentSha256: "same" },
+    }),
+    independenceKey({
+      url: "https://b.example/r",
+      title: "Other title",
+      kind: "report",
+      extra: { documentSha256: "same" },
+    }),
+  );
+});
+test("Dataset công khai loại dữ liệu cá nhân; import giữ hồ sơ/tiến độ và chặn phá lịch sử", () => {
+  putSetting("profile", { private: "PRIVATE_TEST_SENTINEL" });
+  putSetting("completed", { "appsec-1": true });
+  const beforeProjects = listProjects();
+  const payload = exportPublicData();
+  assert.doesNotMatch(
+    JSON.stringify(payload),
+    /PRIVATE_TEST_SENTINEL|cvText|confirmedAt/,
+  );
+  validatePublicData(payload);
+  importPublicData(payload);
+  assert.deepEqual(listProjects(), beforeProjects);
+  assert.equal(getSetting("profile", {}).private, "PRIVATE_TEST_SENTINEL");
+  assert.equal(getSetting("completed", {})["appsec-1"], true);
+  const before = db.prepare("SELECT count(*) n FROM items").get().n;
+  assert.throws(
+    () => importPublicData({ ...payload, profile: { private: "bad" } }),
+    /Dataset/,
+  );
+  assert.equal(db.prepare("SELECT count(*) n FROM items").get().n, before);
+  const malicious = structuredClone(payload);
+  malicious.records[0].url = "javascript:alert(1)";
+  assert.throws(() => importPublicData(malicious), /record/);
+  const tampered = structuredClone(payload);
+  if (tampered.forecasts.length) {
+    tampered.forecasts[0].prediction += 3;
+    assert.throws(() => importPublicData(tampered), /History conflict/);
+  }
+  assert.equal(cloudState().stale, false);
+  putSetting("cloudSync", { generatedAt: "2020-01-01T00:00:00.000Z" });
+  assert.equal(cloudState().stale, true);
+});
+test("Lịch sử dự báo bị khóa cập nhật và có liên kết đầu vào thật", () => {
+  const f = modelForecasts()[0];
+  assert.ok(f);
+  assert.ok(
+    f.inputIds.every((id) =>
+      forecastObservations().some(
+        (o) => o.id === id && o.observed <= f.created,
+      ),
+    ),
+  );
+  assert.throws(
+    () =>
+      db
+        .prepare("UPDATE forecasts_v2 SET payload=? WHERE id=?")
+        .run("{}", f.id),
+    /immutable/,
+  );
 });

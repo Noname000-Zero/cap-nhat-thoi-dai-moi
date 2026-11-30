@@ -16,10 +16,12 @@
     "test": "node --test tests/core.test.js",
     "test:ui": "playwright test",
     "format:check": "prettier --check src public tests *.json *.js README.md .vscode/*.json",
-    "test:portfolio": "playwright test --config playwright.portfolio.config.js"
+    "test:portfolio": "playwright test --config playwright.portfolio.config.js",
+    "cloud:collect": "node dist/cloud-cli.js"
   },
   "dependencies": {
-    "fast-xml-parser": "^5.3.0"
+    "fast-xml-parser": "^5.3.0",
+    "pdf-parse": "^2.4.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

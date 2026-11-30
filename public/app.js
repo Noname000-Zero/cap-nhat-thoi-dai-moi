@@ -20,6 +20,7 @@ const kind = {
   technology: "Tin công nghệ",
   guidance: "Hướng dẫn",
   report: "Báo cáo",
+  framework: "Khung kỹ năng",
 };
 const link = (u, t) =>
   `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`;
@@ -31,7 +32,7 @@ function evidence(list) {
     : empty("Thiếu dữ liệu. Hãy cập nhật nguồn và kiểm tra lại.");
 }
 function skill(t) {
-  return `<article class="card skill"><div class="card-top">${tag(t.priority)}<span>${t.counts.sources} nguồn</span></div><h3>${esc(t.name)}</h3><p>${esc(t.reason)}</p><div class="pills">${tag(t.counts.jobs + " tin tuyển dụng")}${tag(t.counts.threat + " tín hiệu đe dọa")}</div><details><summary>Lý do, kỹ năng & bằng chứng</summary><p>${esc(t.relevance)}</p><p><b>Nền tảng:</b> ${esc(t.skills)}</p><p><b>Bắt đầu:</b> ${esc(t.action)}</p>${t.singleSource ? '<p class="notice">Chỉ một nguồn hỗ trợ; cần đối chiếu độc lập.</p>' : ""}${evidence(t.evidence)}<h3>Tài nguyên học liên quan</h3>${resourceLinks(state.resources.filter((r) => r.status === "verified" && r.planEligible && r.tracks.includes(t.id)))}</details></article>`;
+  return `<article class="card skill"><div class="card-top">${tag(t.priority)}<span>${t.counts.sources} nguồn</span></div><h3>${esc(t.name)}</h3><p>${esc(t.reason)}</p><div class="pills">${tag((t.counts.jobsVN || 0) + " tin VN")} ${tag((t.counts.jobsInternational || 0) + " tin quốc tế")}${tag(t.counts.threat + " tín hiệu đe dọa")}</div><details><summary>Lý do, kỹ năng & bằng chứng</summary><p>${esc(t.relevance)}</p><p><b>Nền tảng:</b> ${esc(t.skills)}</p><p><b>Bắt đầu:</b> ${esc(t.action)}</p>${t.singleSource ? '<p class="notice">Chỉ một nguồn hỗ trợ; cần đối chiếu độc lập.</p>' : ""}${evidence(t.evidence)}<h3>Tài nguyên học liên quan</h3>${resourceLinks(state.resources.filter((r) => r.status === "verified" && r.planEligible && r.tracks.includes(t.id)))}</details></article>`;
 }
 function heading(k, title, desc) {
   return `<div class="heading"><div class="eyebrow">${k}</div><h1>${title}</h1><p>${desc}</p></div>`;
@@ -49,7 +50,7 @@ function home() {
       "Bắt nhịp thay đổi.<br><em>Chọn việc đáng học.</em>",
       "Một góc nhìn có căn cứ dành cho hành trình An ninh mạng của Hà.",
     ) +
-    `<section class="hero"><div><span class="eyebrow">BƯỚC TIẾP THEO CỦA HÀ</span><h2>${esc(t ? t.name : "Bắt đầu từ bằng chứng")}</h2><p>${esc(t ? t.action : "Cập nhật nguồn để nhận gợi ý có căn cứ.")}</p><a class="button" href="#plan">Xem kế hoạch 4 tuần <span>→</span></a></div><div class="orbit" aria-hidden="true"><div>LEARN<br><b>↗</b><br>BUILD</div></div></section><div class="stats"><div><strong>${newItems.length}</strong><span>Tin mới trong đợt gần nhất</span></div><div><strong>${ok}<small> / ${state.sources.length}</small></strong><span>Nguồn đang hoạt động</span></div><div><strong>${state.profile.hours}<small> giờ</small></strong><span>Thời gian học mỗi tuần</span></div></div><section><div class="section-head"><h2>Kỹ năng đáng khảo sát</h2><a href="#skills">Xem tất cả →</a></div><p class="muted">Ưu tiên dựa trên bằng chứng trong mẫu, không phải thứ hạng toàn thị trường.</p><div class="grid">${state.analysis.slice(0, 3).map(skill).join("")}</div></section><section class="card"><div class="section-head"><h2>Bản tin thay đổi</h2>${tag(last ? last.status : "Chưa cập nhật")}</div><p class="muted">Đợt gần nhất: ${date(last?.finished)} · ${last?.added || 0} bản ghi mới. Nguồn trong thời gian chờ được giữ cache.</p>${newItems.length ? evidence(newItems.slice(0, 5)) : empty("Không có bản ghi mới trong đợt gần nhất. Dữ liệu đã có vẫn được giữ nguyên.")}<details><summary>Giới hạn dữ liệu cần biết</summary><p>Mẫu tuyển dụng quốc tế nhỏ (Remotive và Cloudflare), chỉ phân tích chức danh bảo mật; chưa đại diện việc làm An ninh mạng Việt Nam. Báo cáo TopDev 2024–2025 chỉ là bối cảnh cũ. Tin công nghệ và CVE không đo nhu cầu tuyển dụng hoặc thị phần. Chưa đủ dữ liệu để tính tăng/giảm.</p></details></section>`
+    `<section class="hero"><div><span class="eyebrow">BƯỚC TIẾP THEO CỦA HÀ</span><h2>${esc(t ? t.name : "Bắt đầu từ bằng chứng")}</h2><p>${esc(t ? t.action : "Cập nhật nguồn để nhận gợi ý có căn cứ.")}</p><a class="button" href="#plan">Xem kế hoạch 4 tuần <span>→</span></a></div><div class="orbit" aria-hidden="true"><div>LEARN<br><b>↗</b><br>BUILD</div></div></section><div class="stats"><div><strong>${newItems.length}</strong><span>Tin mới trong đợt gần nhất</span></div><div><strong>${ok}<small> / ${state.sources.length}</small></strong><span>Nguồn đang hoạt động</span></div><div><strong>${state.profile.hours}<small> giờ</small></strong><span>Thời gian học mỗi tuần</span></div></div><section><div class="section-head"><h2>Kỹ năng đáng khảo sát</h2><a href="#skills">Xem tất cả →</a></div><p class="muted">Ưu tiên dựa trên bằng chứng trong mẫu, không phải thứ hạng toàn thị trường.</p><div class="grid">${state.analysis.slice(0, 3).map(skill).join("")}</div></section><section class="card"><div class="section-head"><h2>Bản tin thay đổi</h2>${tag(last ? last.status : "Chưa cập nhật")}</div><p class="muted">Đợt gần nhất: ${date(last?.finished)} · ${last?.added || 0} bản ghi mới. Nguồn trong thời gian chờ được giữ cache.</p>${newItems.length ? evidence(newItems.slice(0, 5)) : empty("Không có bản ghi mới trong đợt gần nhất. Dữ liệu đã có vẫn được giữ nguyên.")}<details><summary>Giới hạn dữ liệu cần biết</summary><p>Mẫu tuyển dụng quốc tế và mẫu Bosch Việt Nam được tách phạm vi, chỉ phân tích chức danh bảo mật; chưa đại diện thị trường. Báo cáo TopDev 2024–2025 chỉ là bối cảnh cũ. Tin công nghệ và CVE không đo nhu cầu tuyển dụng hoặc thị phần. Chưa đủ dữ liệu để tính tăng/giảm.</p></details></section>`
   );
 }
 function skills() {
@@ -59,12 +60,13 @@ function skills() {
       "Kỹ năng & bằng chứng",
       "Mở từng thẻ để xem nguồn và bước thực hành.",
     ) +
-    `<details class="card"><summary>Cách xác định ưu tiên</summary><p>“Nên khảo sát trước”: có tin tuyển dụng khớp từ khóa và ít nhất hai đơn vị phát hành khác nhau trong 90 ngày. “Có tín hiệu”: có bằng chứng phù hợp nhưng chưa đáp ứng điều kiện đó. “Thiếu dữ liệu”: chưa có bản ghi khớp. Sắp xếp theo số tin tuyển dụng trong mẫu, số nguồn, rồi số bằng chứng. Đây là quy tắc từ khóa, có thể khớp sai; cần đọc bản gốc. Tin tuyển dụng chỉ tính nếu được nhìn thấy lại trong 7 ngày.</p></details><div class="grid">${state.analysis.map(skill).join("")}</div>`
+    `<details class="card"><summary>Cách xác định ưu tiên</summary><p>“Nên khảo sát trước”: có tin tuyển dụng khớp từ khóa từ ít nhất hai doanh nghiệp độc lập trong 90 ngày. “Có tín hiệu”: có bằng chứng phù hợp nhưng chưa đáp ứng điều kiện đó. “Thiếu dữ liệu”: chưa có bản ghi khớp. Sắp xếp theo số tin tuyển dụng trong mẫu, số nguồn, rồi số bằng chứng. Đây là quy tắc từ khóa, có thể khớp sai; cần đọc bản gốc. Tin tuyển dụng chỉ tính nếu được nhìn thấy lại trong 7 ngày.</p></details><div class="grid">${state.analysis.map(skill).join("")}</div>`
   );
 }
 function forecasts() {
   const current = state.forecasts[0];
   return (
+    forecastPanel() +
     heading(
       "CHUẨN BỊ, KHÔNG ĐOÁN CHẮC",
       "Góc nhìn tương lai",
@@ -92,7 +94,7 @@ function plan() {
     `<details class="card profile"><summary>Hồ sơ học tập · ${esc(p.level)} · ${p.hours} giờ/tuần</summary><form id="profile"><div class="form-grid"><label>Trình độ<select name="level">${["Mới bắt đầu", "Đã có nền tảng", "Đã làm dự án"].map((x) => `<option ${p.level === x ? "selected" : ""}>${x}</option>`).join("")}</select></label><label>Hướng quan tâm<select name="direction">${[{ id: "chưa chọn", name: "Chưa chọn" }, ...state.analysis].map((x) => `<option value="${x.id}" ${p.direction === x.id ? "selected" : ""}>${x.name}</option>`).join("")}</select></label><label>Giờ học / tuần<input name="hours" type="number" min="1" max="80" value="${p.hours}" required></label><label>Ngân sách / tháng (₫)<input name="budget" type="number" min="0" max="100000000" value="${p.budget}" required></label><label>Kỹ năng đã biết<input name="known" maxlength="1000" value="${esc(p.known)}" placeholder="Ví dụ: C++, mạng cơ bản"></label><label>Mục tiêu<input name="goal" maxlength="1000" value="${esc(p.goal)}"></label></div><button type="submit">Lưu & điều chỉnh kế hoạch</button></form></details><div class="section-head"><h2>${esc(state.plan.track)}</h2>${tag(Object.values(state.completed).filter(Boolean).length + " mục hoàn thành (mọi hướng)")}</div><p class="muted">${esc(state.plan.assumption)}</p><div class="weeks">${state.plan.weeks.map((w) => `<article class="card week ${state.completed[w.id] ? "complete" : ""}"><div class="week-number">0${w.week}</div><div><div class="card-top">${tag(w.hours + " giờ / tuần")}<label class="check"><input type="checkbox" data-week="${w.id}" ${state.completed[w.id] ? "checked" : ""}> Đã hoàn thành</label></div><h2>${esc(w.title)}</h2><p>${esc(w.task)}</p><p class="muted">${esc(w.focus)} ${esc(w.scope)}</p><details><summary>Sản phẩm, tự kiểm tra & tài nguyên</summary><p><b>Nền tảng:</b> ${esc(w.foundation)}</p><p><b>Mục tiêu cá nhân:</b> ${esc(w.goal)}</p><p><b>Sản phẩm:</b> ${esc(w.deliverable)}</p><ul>${w.criteria.map((c) => `<li>${esc(c)}</li>`).join("")}</ul><p>${link(w.resource, w.resourceName)}</p><p>${esc(w.cost)} ${esc(w.budget)}</p><h3>Thư viện đã khảo sát</h3>${resourceLinks(w.learningResources)}<h3>Bằng chứng liên quan</h3>${evidence(state.plan.evidence.slice(0, 4))}</details><button class="secondary" data-capture="${w.id}">Lưu sản phẩm & bằng chứng</button></div></article>`).join("")}</div>`
   );
 }
-function sourcesView() {
+function legacySourcesView() {
   const last = state.runs.find((r) => r.finished);
   let ai;
   try {
@@ -128,7 +130,7 @@ function render() {
         skills,
         forecasts,
         plan,
-        sources: sourcesView,
+        sources: qualityView,
         resources: resourcesView,
         projects: projectsView,
       }[screen] || home

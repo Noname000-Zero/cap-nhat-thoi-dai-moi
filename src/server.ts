@@ -1,3 +1,5 @@
+import { qualityState, forecastState } from "./forecasting.js";
+import { cloudState, syncPublicData } from "./public-data.js";
 import { learningResources } from "./resources.js";
 import { listProjects, saveProject } from "./projects.js";
 import http from "node:http";
@@ -52,6 +54,7 @@ const server = http.createServer(async (req, res) => {
       const runs = db
         .prepare("SELECT * FROM runs ORDER BY id DESC LIMIT 20")
         .all();
+      const analysis = analyze(all);
       const snaps = db
         .prepare(
           "SELECT id,created,payload FROM snapshots ORDER BY id DESC LIMIT 15",
@@ -65,7 +68,10 @@ const server = http.createServer(async (req, res) => {
         projects: listProjects(),
         progress,
         items: all.map((i) => ({ ...i, extra: JSON.parse(String(i.extra)) })),
-        analysis: analyze(all),
+        analysis,
+        sourceQuality: qualityState(analysis),
+        forecastEvaluation: forecastState(),
+        cloud: cloudState(),
         sources: sources.map((s) => ({
           ...s,
           ...db.prepare("SELECT * FROM sources WHERE id=?").get(s.id),
@@ -84,6 +90,16 @@ const server = http.createServer(async (req, res) => {
           process.env.AI_MODEL
         ),
       });
+    }
+    if (req.method === "POST" && url.pathname === "/api/sync") {
+      try {
+        return send(await syncPublicData());
+      } catch (e) {
+        return send(
+          { error: e instanceof Error ? e.message : "Đồng bộ lỗi" },
+          502,
+        );
+      }
     }
     if (req.method === "POST" && url.pathname === "/api/update") {
       if (progress.running) return send({ busy: true }, 202);
@@ -150,6 +166,7 @@ const server = http.createServer(async (req, res) => {
       "/": ["index.html", "text/html"],
       "/app.js": ["app.js", "text/javascript"],
       "/portfolio.js": ["portfolio.js", "text/javascript"],
+      "/quality.js": ["quality.js", "text/javascript"],
       "/style.css": ["style.css", "text/css"],
     };
     const asset = assets[url.pathname];
@@ -172,5 +189,9 @@ server.on("error", (e) => {
 server.listen(port, "127.0.0.1", () => {
   console.log(`Cập Nhật Thời Đại Mới: http://127.0.0.1:${port}`);
   catchup();
+  if (process.env.DISABLE_CLOUD_SYNC !== "1")
+    void syncPublicData().catch(() => {});
 });
 setInterval(catchup, 60000).unref();
+if (process.env.DISABLE_CLOUD_SYNC !== "1")
+  setInterval(() => void syncPublicData().catch(() => {}), 15 * 60000).unref();

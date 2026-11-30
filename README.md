@@ -1,4 +1,4 @@
-﻿# Cập Nhật Thời Đại Mới
+# Cập Nhật Thời Đại Mới
 
 Ứng dụng cá nhân bằng tiếng Việt: theo dõi bằng chứng công nghệ, mối đe dọa và mẫu tuyển dụng, rồi chuyển thành kế hoạch thực hành An ninh mạng. TypeScript + HTTP Node.js + SQLite tích hợp, không cần tài khoản AI hay dịch vụ database.
 
@@ -7,7 +7,7 @@
 - Mở **http://127.0.0.1:4317** hoặc shortcut **Cap Nhat Thoi Dai Moi** trên Desktop.
 - Shortcut **Quan ly Thoi Dai Moi**: xem trạng thái, mở, khởi động lại, dừng, bật/tắt tự khởi động, cập nhật và quay lại bản trước.
 - Server chỉ lắng nghe loopback, không công khai trên Internet. Điện thoại có giao diện tương thích nhưng không truy cập từ thiết bị khác qua loopback.
-- Shortcut Startup chạy nền khi đăng nhập Windows. Scheduled Task `CapNhatThoiDaiMoi-0700` cập nhật lúc 07:00 +07:00, chỉ khi người dùng đăng nhập và máy hoạt động; chạy bù khi khả dụng. Trong app, bộ kiểm tra mỗi phút cũng cập nhật bù sau mốc 07:00. Không chạy khi máy tắt. GitHub chỉ lưu mã nguồn.
+- Shortcut Startup chạy nền khi đăng nhập Windows. Scheduled Task `CapNhatThoiDaiMoi-0700` vẫn cập nhật local lúc 07:00 +07:00, chỉ khi người dùng đăng nhập và máy hoạt động; chạy bù khi khả dụng. Trong app, bộ kiểm tra mỗi phút cũng cập nhật bù sau mốc 07:00. Không chạy khi máy tắt. GitHub Actions thu thập công khai mỗi 6 giờ và lưu dataset đã kiểm tra trong repo.
 
 ## Clone mới (Windows, Node.js 24+, npm, Git)
 
@@ -59,7 +59,7 @@ Mỗi bản ghi có URL, tiêu đề, nguồn, ngày gốc nếu có, lần thu 
 
 - Quy tắc từ khóa có thể khớp sai. “Nên khảo sát trước”: có tin tuyển dụng bảo mật khớp hướng và ít nhất hai nguồn khác nhau; “Có tín hiệu”: có bằng chứng nhưng chưa đạt điều kiện trên; “Thiếu dữ liệu”: không có bằng chứng khớp.
 - Xét dữ liệu có ngày trong 90 ngày; tin tuyển dụng phải được thấy trong 7 ngày, bao gồm tin không có ngày đăng gốc. Hướng dẫn nền NIST được ghi đúng loại.
-- Sắp xếp theo số tin tuyển dụng trong mẫu, số nguồn rồi số bằng chứng. Không có điểm thị trường hoặc % tăng/giảm. Nhiều bản ghi của cùng nguồn không phải nhiều nguồn độc lập.
+- Sắp xếp theo số tin tuyển dụng trong mẫu, số nguồn rồi số bằng chứng. Không có điểm thị trường hoặc % tăng/giảm. Nhiều bản ghi của cùng nguồn hoặc bài đăng lại cùng báo cáo không phải nhiều nguồn độc lập. Ưu tiên tuyển dụng chỉ dùng doanh nghiệp độc lập trong tin gốc, không dùng số CVE/bài báo.
 - Chưa có mẫu tuyển dụng Việt Nam hiện tại đủ dùng. Báo cáo cũ và RSS Việt Nam bổ sung bối cảnh, không lấp chỗ thiếu đó. Các vị trí quốc tế có yêu cầu địa lý và thường không phải junior; phải mở tin gốc trước khi quyết định.
 - Dự báo 3/6/12 tháng là kịch bản có điều kiện, tin cậy thấp, có căn cứ, giả định, dấu hiệu theo dõi, điều kiện điều chỉnh và hành động chuẩn bị. Mỗi đợt lưu một phiên bản vào SQLite; giao diện xem 15 phiên bản gần nhất, database giữ toàn bộ.
 - Kế hoạch 4 tuần dùng hướng chọn, trình độ, giờ/tuần, kỹ năng và mục tiêu; thời lượng thấp giảm phạm vi. Hiện chỉ gợi ý tài liệu miễn phí, không tự chi ngân sách. Tiến độ theo từng hướng được giữ khi điều chỉnh hồ sơ.
@@ -86,3 +86,38 @@ Lưu nháp khi chưa xác nhận. Soạn CV chỉ khi đã nhập tên dự án,
 Hồ sơ nằm trong bảng `projects` của SQLite local, tiếp tục được loại khỏi Git. Giữ nguyên database khi cập nhật bản chạy.
 
 Kiểm thử mới: `npm.cmd run test:portfolio` chạy app fixture riêng ở cổng 4321, kiểm tra thư viện, lưu nháp, xác nhận, sửa và sao chép CV ở 1366px/375px; không ghi dữ liệu giả vào database cá nhân. Dữ liệu/ảnh thử nằm dưới `artifacts/`.
+
+## Nguồn & chất lượng dữ liệu; dự báo kiểm chứng được
+
+Mục **Nguồn & chất lượng dữ liệu** hiển thị đơn vị, URL gốc và endpoint, địa lý, loại dữ liệu, ngày phát hành (để trống nếu chưa xác minh), kỳ dữ liệu, phương pháp, số hợp lệ, lần kiểm tra tốt, checksum và liên kết nhận định/dự báo sử dụng nguồn.
+
+- **Bosch Việt Nam:** SmartRecruiters API gốc, xác minh `country=vn` trên cả danh sách và chi tiết; khử trùng bằng id việc làm. Một doanh nghiệp, mẫu rất nhỏ, không đại diện thị trường Việt Nam. Chỉ giữ metadata công khai, từ khóa kỹ năng và link bản gốc, không phát hành mô tả đầy đủ.
+- **NIST NICE:** phát hiện JSON hiện hành từ trang Current Versions; kiểm tra documents/version/work_role. Đây là khung vai trò, không phải thống kê tuyển dụng.
+- **ENISA ECSF:** phát hiện JSON từ trang chính thức và kiểm tra role/tasks/skills; ghi nguồn theo ENISA Legal Notice. Khung EU không được dùng làm thống kê nhu cầu Việt Nam.
+- **CISA KEV:** schema/CVE/ngày được kiểm tra thật; dateAdded là ngày vào catalog. Mẫu 120 mục mới, không đo số vị trí việc làm.
+- **TopDev:** đã thay kiểm tra PDF magic bytes và đoạn tham chiếu cố định bằng đọc text PDF, kiểm tra ấn bản 2024–2025 và phần phương pháp trang in 46 (PDF trang47). Kỳ việc làm 01/2022–07/2024; khảo sát trong hệ sinh thái TopDev và đối tác, không riêng An ninh mạng. Tự kiểm tra lại URL/hash mỗi168 giờ; nếu bản mới ngoài parser, báo cần đối chiếu thay vì gán nhầm ngày/ấn bản. Không công khai PDF hoặc toàn văn.
+- **CyberSeek:** đã khảo sát nguồn gốc, phạm vi Hoa Kỳ và phương pháp; chưa xác minh quyền phân phối dataset hoặc endpoint machine-readable. Chỉ tham chiếu, không nhập số liệu vào phân tích/dự báo.
+- **ITviec:** nguồn gốc hiện trả HTTP403 với bộ thu thập. Không vượt chặn, không dùng bản báo khác đăng lại thay cho nguồn gốc.
+- **NIST CSF:** chỉ trang tham chiếu đã mở, không tự coi là toàn văn CSF đã phân tích. **VnExpress:** RSS chỉ lưu local, không xuất dữ liệu báo chí vào dataset công khai.
+
+### Dự báo
+
+Kịch bản định tính cũ được giữ nguyên trong `snapshots`; vì không có mục tiêu định lượng ban đầu nên không chấm điểm hồi tố. `forecasts_v2` là lịch sử mới, có thời điểm lập, mục tiêu số tin xuất hiện trong đúng mẫu nguồn, deadline 7/28/90/180/365 ngày, cohort bất biến, input observation IDs/hash, phương pháp, giả định, mức tin cậy và hành động học.
+
+Chưa đủ28 ngày quan sát thì **chỉ dùng persistence baseline** giữ nguyên số tin gần nhất. Sau ít nhất28 ngày mẫu ngày khác nhau và khoảng phủ ít nhất28 ngày, có thể thử hồi quy tuyến tính trên tối đa56 mẫu ngày; baseline vẫn được giữ để so sánh. Kỳ dài có bất định cao, không phải dự báo tổng việc làm xã hội. Không suy rộng mẫu quốc tế sang Việt Nam.
+
+Khi đủ hạn, chỉ đánh giá bằng quan sát **cùng cohort**, lấy ở hoặc sau hạn trong cửa sổ12 giờ, nguồn đầy đủ; không nội suy qua thời gian lỗi. Chỉ số MAE là sai số tuyệt đối trung bình theo số tin, trình bày cùng MAE baseline và số dự báo đủ hạn/đánh giá được. Chưa có kết quả thật thì hiển thị chưa đủ dữ liệu; không có phần trăm chính xác hay xác suất tự tạo. Dữ liệu đầu vào chỉ gồm quan sát đã có lúc lập dự báo. Bảng dự báo, quan sát và đánh giá chặn UPDATE bằng trigger; đồng bộ từ xa từ chối sửa nội dung cùng ID.
+
+Các mẫu khác nhà tuyển dụng/địa lý không phải số liệu mâu thuẫn có thể gộp. Dao động mạnh trong cùng mẫu được đánh dấu, mức tin cậy giữ thấp. Phiên bản, hash tài liệu và khóa nguồn gốc giúp nhận diện báo cáo đăng lại; tin gốc một doanh nghiệp không được nhân thành nhiều doanh nghiệp độc lập. Những dữ liệu không có định danh gốc vẫn cần người đọc đối chiếu.
+
+## Thu thập khi máy local tắt
+
+`.github/workflows/collect.yml` chạy cron **23 */6 * * *** (UTC), tương ứng 07:23/13:23/19:23/01:23 giờ Việt Nam, và có `workflow_dispatch`. Concurrency không cho hai lượt workflow chạy chồng. Database runner nằm riêng tại runner temp, không có hồ sơ/CV hay API AI cá nhân.
+
+Sau thu thập, schema, URL, timestamp, tham chiếu input, hash và lịch sử được kiểm tra; chỉ khi có dữ liệu mới hợp lệ mới ghi atomic `public-data/latest.json` và commit. Mỗi nguồn lỗi giữ bản ghi/revision tốt trước đó; dataset mang nhãn partial. Nếu không có nguồn mới hợp lệ, workflow thất bại và giữ dataset trước. Dữ liệu/hành vi kiểm tra nguồn và lịch sử quan sát/dự báo được lưu trong dataset, đồng thời có lịch sử commit Git; không phụ thuộc artifact/cache có hạn dùng. Không xóa lịch sử dự báo. Cần theo dõi dung lượng repo khi lịch sử dài.
+
+App lấy dataset trên raw.githubusercontent.com khi khởi động, mỗi15 phút và bằng nút **Tải bản cập nhật công khai**. Bộ nhập kiểm tra toàn bộ trước khi transaction, chỉ cập nhật bảng dữ liệu công khai; không sửa `settings` hồ sơ/tiến độ hoặc bảng `projects`. Bản lỗi hoặc cũ hơn không thay bản tốt. Mốc dữ liệu công khai quá12 giờ sẽ có cảnh báo. Lịch Windows local vẫn làm lớp dự phòng khi app/máy hoạt động; **máy tắt vẫn có runner GitHub thực hiện công việc**.
+
+GitHub không bảo đảm lịch đúng phút: có thể trễ/bỏ lượt khi tải cao; scheduled workflow chỉ chạy trên default branch. Repo public không có hoạt động60 ngày có thể bị tắt lịch. Xem lịch sử Actions và dùng Run workflow khi cần. Không coi đây là SLA hay thông báo thời gian thực. Cron tránh đầu giờ để giảm khả năng trễ.
+
+Kiểm tra trước khi public: `node scripts/audit-public-history.mjs` quét tất cả commit/blob, đường dẫn dữ liệu riêng và mẫu credential; không thay thế mọi khả năng rà soát thủ công. Database, logs, .env và hồ sơ local không được theo dõi Git. Tác giả và lịch sử Git giữ nguyên.
