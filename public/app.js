@@ -28,7 +28,7 @@ const tag = (t) => `<span class="tag">${esc(t)}</span>`;
 const empty = (t) => `<div class="empty">${esc(t)}</div>`;
 function evidence(list) {
   return list.length
-    ? `<ul class="evidence">${list.map((i) => `<li>${tag(kind[i.kind])} ${link(i.url, i.title)}<small>${esc(i.source)} · ${date(i.published)}</small></li>`).join("")}</ul>`
+    ? `<ul class="evidence">${list.map((i) => `<li>${tag(kind[i.kind])} ${i.kind === "jobs" && i.activeSample === false ? tag("Lịch sử · ngoài mẫu hiện hành") : ""} ${link(i.url, i.title)}<small>${esc(i.source)} · ${date(i.published)}</small></li>`).join("")}</ul>`
     : empty("Thiếu dữ liệu. Hãy cập nhật nguồn và kiểm tra lại.");
 }
 function skill(t) {
@@ -113,7 +113,7 @@ function records(list) {
   return list
     .map(
       (i) =>
-        `<details class="record"><summary>${esc(i.title)}</summary><p>${esc(i.excerpt)}</p><p>${link(i.url, "Đọc tại " + i.source)}</p><small>${esc(kind[i.kind])} · ${esc(i.region)}<br>Ngày gốc: ${date(i.published)} · Thu thập đầu: ${date(i.collected)}<br>Thấy gần nhất: ${date(i.lastSeen)}<br>${esc(i.extra?.location || "")}<br>${esc(i.extra?.dateMeaning || i.extra?.note || "")}</small></details>`,
+        `<details class="record"><summary>${esc(i.title)}</summary>${i.kind === "jobs" && i.activeSample === false ? '<p class="notice">Bản ghi lịch sử; không được đếm trong mẫu tuyển dụng hiện hành.</p>' : ""}<p>${esc(i.excerpt)}</p><p>${link(i.url, "Đọc tại " + i.source)}</p><small>${esc(kind[i.kind])} · ${esc(i.region)}<br>Ngày gốc: ${date(i.published)} · Thu thập đầu: ${date(i.collected)}<br>Thấy gần nhất: ${date(i.lastSeen)}<br>${esc(i.extra?.location || "")}<br>${esc(i.extra?.dateMeaning || i.extra?.note || "")}</small></details>`,
     )
     .join("");
 }

@@ -1,4 +1,4 @@
-import { qualityState, forecastState } from "./forecasting.js";
+import { activeJobIds, qualityState, forecastState } from "./forecasting.js";
 import { cloudState, syncPublicData } from "./public-data.js";
 import { learningResources } from "./resources.js";
 import { listProjects, saveProject } from "./projects.js";
@@ -51,6 +51,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/state") {
       catchup();
       const all = items();
+      const membership = activeJobIds();
       const runs = db
         .prepare("SELECT * FROM runs ORDER BY id DESC LIMIT 20")
         .all();
@@ -67,7 +68,14 @@ const server = http.createServer(async (req, res) => {
         resources: learningResources,
         projects: listProjects(),
         progress,
-        items: all.map((i) => ({ ...i, extra: JSON.parse(String(i.extra)) })),
+        items: all.map((i) => ({
+          ...i,
+          extra: JSON.parse(String(i.extra)),
+          activeSample:
+            i.kind === "jobs"
+              ? (membership.get(i.source)?.has(i.id) ?? false)
+              : undefined,
+        })),
         analysis,
         sourceQuality: qualityState(analysis),
         forecastEvaluation: forecastState(),

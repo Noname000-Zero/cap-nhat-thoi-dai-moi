@@ -121,3 +121,5 @@ App lấy dataset trên raw.githubusercontent.com khi khởi động, mỗi15 ph
 GitHub không bảo đảm lịch đúng phút: có thể trễ/bỏ lượt khi tải cao; scheduled workflow chỉ chạy trên default branch. Repo public không có hoạt động60 ngày có thể bị tắt lịch. Xem lịch sử Actions và dùng Run workflow khi cần. Không coi đây là SLA hay thông báo thời gian thực. Cron tránh đầu giờ để giảm khả năng trễ.
 
 Kiểm tra trước khi public: `node scripts/audit-public-history.mjs` quét tất cả commit/blob, đường dẫn dữ liệu riêng và mẫu credential; không thay thế mọi khả năng rà soát thủ công. Database, logs, .env và hồ sơ local không được theo dõi Git. Tác giả và lịch sử Git giữ nguyên.
+
+Bộ lọc hiện hành là `security-title-v3`, phân biệt SOC an ninh với SoC bán dẫn; forecast v2 được giữ nguyên và gắn cảnh báo, không chấm bằng mẫu v3. Đồng bộ ưu tiên tra commit dataset qua GitHub API công khai rồi tải raw theo SHA bất biến để tránh cache nhánh main; nếu API tạm lỗi có thể dùng raw main và giữ mốc dữ liệu gốc, không nâng giả thời điểm cập nhật. Bộ API công khai có giới hạn request; app chỉ kiểm tra định kỳ15 phút và khi được yêu cầu.
