@@ -1,0 +1,29 @@
+﻿{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Thời Đại Mới: Mở ứng dụng nền",
+      "type": "shell",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Thời Đại Mới: Thu thập dữ liệu",
+      "type": "shell",
+      "command": "npm.cmd run update",
+      "problemMatcher": []
+    },
+    {
+      "label": "Thời Đại Mới: Kiểm tra và cập nhật bản chạy",
+      "type": "shell",
+      "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/update-app.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Thời Đại Mới: Dev",
+      "type": "shell",
+      "command": "npm.cmd run dev",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cập Nhật Thời Đại Mới</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="#home"
+        ><span class="brand-icon">↗</span
+        ><span>THỜI ĐẠI MỚI<small>Quan sát. Hiểu. Hành động.</small></span></a
+      >
+      <nav aria-label="Điều hướng chính">
+        <a href="#home">◈ <span>Tổng quan</span></a
+        ><a href="#skills">⌘ <span>Kỹ năng & bằng chứng</span></a
+        ><a href="#forecasts">◎ <span>Góc nhìn tương lai</span></a
+        ><a href="#plan">☑ <span>Kế hoạch học</span></a
+        ><a href="#sources">≋ <span>Nguồn dữ liệu</span></a>
+      </nav>
+      <div class="aside-note">
+        <span class="live-dot"></span> Không gian học của Hà<small
+          >Dữ liệu cá nhân lưu trên máy</small
+        >
+      </div>
+    </aside>
+    <div class="workspace">
+      <header>
+        <span>GÓC QUAN SÁT / AN NINH MẠNG</span
+        ><button id="refresh">↻ Cập nhật ngay</button>
+      </header>
+      <main id="main" aria-live="polite"><p>Đang đọc dữ liệu local…</p></main>
+      <footer>
+        Dữ liệu → Nhận định → Việc làm cụ thể
+        <span>07:00 · Giờ Việt Nam · Khi máy hoạt động</span>
+      </footer>
+    </div>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
