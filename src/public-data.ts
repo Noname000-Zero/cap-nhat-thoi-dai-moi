@@ -447,14 +447,41 @@ export async function syncPublicData() {
   if (syncing) return { busy: true };
   syncing = true;
   try {
-    const r = await fetch(datasetUrl + "?t=" + Date.now(), {
+    let url = datasetUrl,
+      commit: string | null = null;
+    try {
+      const ref = await fetch(
+        "https://api.github.com/repos/Noname000-Zero/cap-nhat-thoi-dai-moi/commits?path=public-data%2Flatest.json&per_page=1",
+        {
+          signal: AbortSignal.timeout(15000),
+          headers: {
+            Accept: "application/vnd.github+json",
+            "User-Agent": "CapNhatThoiDaiMoi/2.0",
+          },
+        },
+      );
+      if (ref.ok) {
+        const entries = (await ref.json()) as any[];
+        if (/^[a-f0-9]{40}$/.test(entries[0]?.sha)) {
+          commit = entries[0].sha;
+          url = datasetUrl.replace("/main/", "/" + commit + "/");
+        }
+      }
+    } catch {}
+    const r = await fetch(url + "?t=" + Date.now(), {
       signal: AbortSignal.timeout(30000),
       headers: { "User-Agent": "CapNhatThoiDaiMoi/2.0" },
     });
     if (!r.ok) throw Error("HTTP " + r.status);
     const text = await r.text();
     if (text.length > 25_000_000) throw Error("Dataset quá lớn");
-    return importPublicData(JSON.parse(text));
+    const result = importPublicData(JSON.parse(text));
+    putSetting("cloudSync", {
+      ...getSetting("cloudSync", {}),
+      datasetCommit: commit,
+      downloadUrl: url,
+    });
+    return result;
   } catch (e) {
     putSetting("cloudSync", {
       ...getSetting("cloudSync", {}),
