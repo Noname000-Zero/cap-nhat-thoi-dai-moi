@@ -1,4 +1,4 @@
-import { XMLParser } from "fast-xml-parser";
+﻿import { XMLParser } from "fast-xml-parser";
 import { createHash } from "node:crypto";
 import type { Item } from "./store.js";
 export type Source = {
@@ -187,10 +187,15 @@ export const sources: Source[] = [
     publicData: false,
   }),
 ];
+export const FILTER_VERSION = "security-title-v3";
 export const securityRole = (title: string) =>
-  /security|cyber|\bsoc\b|incident response|penetration|pentest|appsec|forensic|\bgrc\b/i.test(
+  (/security|cyber|incident response|penetration|pentest|appsec|forensic|\bgrc\b/i.test(
     title,
-  ) && !/sales|account executive|customer success/i.test(title);
+  ) ||
+    /\bsoc\b.{0,30}\b(?:analyst|monitor(?:ing)?|detection|center|operations?)\b/i.test(
+      title,
+    )) &&
+  !/sales|account executive|customer success/i.test(title);
 export const clean = (v: unknown) =>
   String(v ?? "")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
@@ -500,6 +505,7 @@ export async function collectDetailed(s: Source): Promise<Collection> {
     endpoint = s.url,
     metadata: Record<string, unknown> = {
       method: s.method,
+      filterVersion: s.kind === "jobs" ? FILTER_VERSION : undefined,
       published: null,
       period: null,
       complete: true,

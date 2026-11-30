@@ -13,7 +13,7 @@ const {
   claimLock,
   releaseLock,
 } = await import("../dist/store.js");
-const { parseSource, validDate, safeUrl, sources } =
+const { parseSource, validDate, safeUrl, sources, securityRole } =
   await import("../dist/sources.js");
 const { analyze, makePlan, defaultProfile } =
   await import("../dist/analysis.js");
@@ -441,4 +441,13 @@ test("Lịch sử dự báo bị khóa cập nhật và có liên kết đầu v
         .run("{}", f.id),
     /immutable/,
   );
+});
+test("Không nhầm SoC bán dẫn thành SOC bảo mật", () => {
+  assert.equal(
+    securityRole("Expert for High-Performance SoC BSP Integration"),
+    false,
+  );
+  assert.equal(securityRole("SOC Analyst"), true);
+  assert.equal(securityRole("soc monitoring engineer"), true);
+  assert.equal(securityRole("IT Security Governance Intern"), true);
 });

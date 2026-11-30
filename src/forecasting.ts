@@ -1,5 +1,6 @@
 import { db, now, items } from "./store.js";
 import {
+  FILTER_VERSION,
   canonical,
   sources,
   digest,
@@ -139,7 +140,9 @@ export function recordObservation(
     revisions.push(id);
   }
   if (s.kind !== "jobs") return;
-  const cohort = digest(s.id + "|" + s.url + "|security-title-v2|" + s.region);
+  const cohort = digest(
+    s.id + "|" + s.url + "|" + FILTER_VERSION + "|" + s.region,
+  );
   const o: Observation = {
     id: digest(s.id + "|" + observed),
     source: s.id,
@@ -310,7 +313,22 @@ export function forecastState() {
     results = evaluations(),
     t = now();
   return {
-    forecasts: forecasts.slice(-100),
+    forecasts: forecasts
+      .slice(-100)
+      .map((f) => ({
+        ...f,
+        currentDefinition:
+          f.cohort ===
+          digest(
+            f.source +
+              "|" +
+              sources.find((s) => s.id === f.source)?.url +
+              "|" +
+              FILTER_VERSION +
+              "|" +
+              f.scope,
+          ),
+      })),
     total: forecasts.length,
     matured: forecasts.filter((f) => f.due <= t).length,
     evaluated: results.length,

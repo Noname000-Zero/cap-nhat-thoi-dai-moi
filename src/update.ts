@@ -5,7 +5,7 @@ import {
   recordObservation,
   refreshForecasts,
 } from "./forecasting.js";
-import { sources, collectDetailed } from "./sources.js";
+import { FILTER_VERSION, sources, collectDetailed } from "./sources.js";
 import { analyze, scenarios } from "./analysis.js";
 export const progress = {
   running: false,
@@ -140,6 +140,8 @@ export async function update(
       if (
         prev?.lastAttempt &&
         latestChecks().has(s.id) &&
+        (s.kind !== "jobs" ||
+          latestChecks().get(s.id)?.filterVersion === FILTER_VERSION) &&
         (prev.status === "ok" || prev.status === "error") &&
         Date.now() - +new Date(String(prev.lastAttempt)) <
           (prev.status === "error" ? 15 * 60000 : s.hours * 3600000)

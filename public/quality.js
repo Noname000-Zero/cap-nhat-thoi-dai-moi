@@ -10,7 +10,7 @@ function qualityView() {
       "Phân biệt dữ liệu thu thập, nguồn tham chiếu và nguồn đang lỗi.",
     ) +
     cloudPanel() +
-    `<div class="notice">Việt Nam: ${state.items.filter((i) => i.source === "bosch-vn").length} tin gốc trong mẫu Bosch (một doanh nghiệp). Chưa đại diện cả thị trường. TopDev là báo cáo cũ; NICE/ENISA là khung kỹ năng, CISA là mối đe dọa. Không dùng chúng để tính số việc làm Việt Nam.</div><div class="source-list">${state.sourceQuality
+    `<div class="notice">Việt Nam: ${state.sourceQuality.find((s) => s.id === "bosch-vn")?.validCount || 0} tin gốc trong mẫu Bosch (một doanh nghiệp). Chưa đại diện cả thị trường. TopDev là báo cáo cũ; NICE/ENISA là khung kỹ năng, CISA là mối đe dọa. Không dùng chúng để tính số việc làm Việt Nam.</div><div class="source-list">${state.sourceQuality
       .map((s) => {
         const q = s.quality || {},
           good = q.status === "ok" ? q : s.lastGood || {},
@@ -41,7 +41,7 @@ function forecastPanel() {
         `<details class="card"><summary>${esc(source)} · ${list.length} dự báo (7/28/90/180/365 ngày)</summary>${list
           .map((f) => {
             const result = e.evaluations.find((r) => r.id === f.id);
-            return `<details><summary>#${f.id.slice(0, 8)} · ${f.horizonDays} ngày · ${esc(f.scope)}</summary><p><b>Mục tiêu:</b> ${esc(f.target)}<br>Lập: ${date(f.created)} · Hạn: ${date(f.due)}<br>Dự đoán: ${f.prediction.toFixed(2)} tin · Baseline giữ nguyên: ${f.baseline} tin<br>Phương pháp: ${esc(f.method)}</p><p>${esc(f.confidence)}</p>${f.disagreement ? `<p class="error">${esc(f.disagreement)} Giảm độ tin cậy; cần kiểm tra phạm vi.</p>` : ""}<p>${esc(f.assumptions)}</p><p>${esc(f.action)} ${link("#plan", "Việc học cụ thể")}</p><p>Đánh giá: ${result ? `Thực tế ${result.actual}; sai số tuyệt đối ${result.absoluteError.toFixed(2)}, baseline ${result.baselineError.toFixed(2)}` : f.due > state.time ? "Chưa đến hạn" : "Đủ hạn nhưng thiếu quan sát hợp lệ trong cửa sổ 12 giờ."}</p><details><summary>Dữ liệu đầu vào đã đóng băng (${f.inputIds.length} quan sát)</summary><p class="muted">Hash: ${esc(f.inputHash)}</p>${f.inputIds
+            return `<details><summary>#${f.id.slice(0, 8)} · ${f.horizonDays} ngày · ${esc(f.scope)}</summary>${f.currentDefinition === false ? '<p class="notice">Định nghĩa bộ lọc cũ (v2): đã phát hiện nhầm SoC chip/SOC an ninh. Giữ nguyên bản cũ để kiểm toán; không đánh giá bằng mẫu v3 đã sửa.</p>' : ""}<p><b>Mục tiêu:</b> ${esc(f.target)}<br>Lập: ${date(f.created)} · Hạn: ${date(f.due)}<br>Dự đoán: ${f.prediction.toFixed(2)} tin · Baseline giữ nguyên: ${f.baseline} tin<br>Phương pháp: ${esc(f.method)}</p><p>${esc(f.confidence)}</p>${f.disagreement ? `<p class="error">${esc(f.disagreement)} Giảm độ tin cậy; cần kiểm tra phạm vi.</p>` : ""}<p>${esc(f.assumptions)}</p><p>${esc(f.action)} ${link("#plan", "Việc học cụ thể")}</p><p>Đánh giá: ${result ? `Thực tế ${result.actual}; sai số tuyệt đối ${result.absoluteError.toFixed(2)}, baseline ${result.baselineError.toFixed(2)}` : f.due > state.time ? "Chưa đến hạn" : "Đủ hạn nhưng thiếu quan sát hợp lệ trong cửa sổ 12 giờ."}</p><details><summary>Dữ liệu đầu vào đã đóng băng (${f.inputIds.length} quan sát)</summary><p class="muted">Hash: ${esc(f.inputHash)}</p>${f.inputIds
               .map((id) => {
                 const o = obs.get(id);
                 return o
