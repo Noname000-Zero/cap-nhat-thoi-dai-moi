@@ -415,7 +415,10 @@ test("Dataset công khai loại dữ liệu cá nhân; import giữ hồ sơ/ti�
   const tampered = structuredClone(payload);
   if (tampered.forecasts.length) {
     tampered.forecasts[0].prediction += 3;
-    assert.throws(() => importPublicData(tampered), /History conflict/);
+    assert.throws(() => importPublicData(tampered), /forecast/);
+    const changedText = structuredClone(payload);
+    changedText.forecasts[0].assumptions += " Changed";
+    assert.throws(() => importPublicData(changedText), /History conflict/);
   }
   assert.equal(cloudState().stale, false);
   putSetting("cloudSync", { generatedAt: "2020-01-01T00:00:00.000Z" });
