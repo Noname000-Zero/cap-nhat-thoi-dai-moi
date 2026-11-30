@@ -313,22 +313,20 @@ export function forecastState() {
     results = evaluations(),
     t = now();
   return {
-    forecasts: forecasts
-      .slice(-100)
-      .map((f) => ({
-        ...f,
-        currentDefinition:
-          f.cohort ===
-          digest(
-            f.source +
-              "|" +
-              sources.find((s) => s.id === f.source)?.url +
-              "|" +
-              FILTER_VERSION +
-              "|" +
-              f.scope,
-          ),
-      })),
+    forecasts: forecasts.slice(-100).map((f) => ({
+      ...f,
+      currentDefinition:
+        f.cohort ===
+        digest(
+          f.source +
+            "|" +
+            sources.find((s) => s.id === f.source)?.url +
+            "|" +
+            FILTER_VERSION +
+            "|" +
+            f.scope,
+        ),
+    })),
     total: forecasts.length,
     matured: forecasts.filter((f) => f.due <= t).length,
     evaluated: results.length,

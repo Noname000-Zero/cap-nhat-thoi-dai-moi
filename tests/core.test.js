@@ -13,8 +13,15 @@ const {
   claimLock,
   releaseLock,
 } = await import("../dist/store.js");
-const { parseSource, validDate, safeUrl, sources, securityRole } =
-  await import("../dist/sources.js");
+const {
+  parseSource,
+  validDate,
+  safeUrl,
+  sources,
+  securityRole,
+  digest,
+  canonical,
+} = await import("../dist/sources.js");
 const { analyze, makePlan, defaultProfile } =
   await import("../dist/analysis.js");
 const { summarize, update, dueAt, needsCatchup } =
@@ -389,11 +396,24 @@ test("Nguồn đăng lại cùng báo cáo không thành hai bằng chứng đ�
     }),
   );
 });
-test("Dataset công khai loại dữ liệu cá nhân; import giữ hồ sơ/tiến độ và chặn phá lịch sử", () => {
+test("Dataset công khai loại dữ liệu cá nhân; import giữ hồ sơ/tiến độ và chặn phá lịch sử", async () => {
   putSetting("profile", { private: "PRIVATE_TEST_SENTINEL" });
   putSetting("completed", { "appsec-1": true });
   const beforeProjects = listProjects();
   const payload = exportPublicData();
+  if (payload.revisions.length) {
+    const r = payload.revisions[0];
+    const copy = {
+      ...r.record,
+      extra: { ...r.record.extra, ignoredField: "not published" },
+    };
+    db.prepare("INSERT OR IGNORE INTO evidence_versions VALUES (?,?,?)").run(
+      digest(canonical(copy)),
+      r.observed,
+      JSON.stringify(copy),
+    );
+    assert.equal(exportPublicData().revisions.length, payload.revisions.length);
+  }
   assert.doesNotMatch(
     JSON.stringify(payload),
     /PRIVATE_TEST_SENTINEL|cvText|confirmedAt/,

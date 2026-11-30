@@ -312,7 +312,15 @@ export function exportPublicData(): PublicData {
       : "complete",
     records,
     checks,
-    revisions: revisions.map(({ originalId, ...r }) => r),
+    revisions: [
+      ...revisions
+        .reduce((map, r) => {
+          const previous = map.get(r.id);
+          if (!previous || r.observed < previous.observed) map.set(r.id, r);
+          return map;
+        }, new Map<string, (typeof revisions)[number]>())
+        .values(),
+    ].map(({ originalId, ...r }) => r),
     observations: obs,
     forecasts,
     evaluations: evaluations().filter((e) =>
