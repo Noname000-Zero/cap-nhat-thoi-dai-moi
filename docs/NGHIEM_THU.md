@@ -21,3 +21,9 @@
 - Bản nền giới hạn loopback. Giao diện 375px được kiểm tra trong Edge, chưa dùng thiết bị điện thoại thật.
 
 Ảnh kiểm tra, log, database và các bản chạy được giữ local trong thư mục riêng, không đưa lên GitHub.
+
+## Xác minh GitHub và clone sạch
+
+- Repository `Noname000-Zero/cap-nhat-thoi-dai-moi` đã tạo với `isPrivate=true`; commit mã nguồn `1e87ccd` đã có trên nhánh main của remote.
+- Clone trực tiếp từ GitHub vào thư mục tạm riêng: `npm.cmd ci`, build và 7 kiểm thử lõi đều đạt; server trên cổng thử 4318 trả HTTP 200. Đã dừng tiến trình thử và xóa đúng thư mục tạm đó.
+- Bản dùng chính tiếp tục chạy tại http://127.0.0.1:4317 và đã mở bằng trình duyệt mặc định. Database, log, .env và release local đều nằm ngoài Git.
